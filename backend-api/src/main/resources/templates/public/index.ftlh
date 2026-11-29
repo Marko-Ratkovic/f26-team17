@@ -57,48 +57,36 @@
                     <div class="container">
                         <h2 class="display-5 fw-bold text-center mb-5">Our Services</h2>
                         <div class="grid grid-3">
-
-                            <!-- Service Card 1 -->
-                            <div class="service-card">
-                                <div class="service-image">
-                                    <img class="card-img-top" src="images/haircut.jpg" alt="Haircut" />
-                                </div>
-                                <div class="service-info">
-                                    <h3 class="service-name">Haircuts</h3>
-                                    <p class="service-category">Hair Styling</p>
-                                    <div class="service-price">$18-25 · 12 to 20 min</div>
-                                    <div class="service-description">Professional haircuts for a fresh, styled look.
+                            <#list providers as provider>
+                                <div class="service-card">
+                                    <div class="service-image">
+                                        <#if provider.imagePath()?has_content>
+                                            <img class="card-img-top" src="/images/providers/${provider.imagePath()}" alt="${provider.businessName()}" />
+                                        <#else>
+                                            <img class="card-img-top" src="/images/providers/provider-placeholder.svg" alt="${provider.businessName()}" />
+                                        </#if>
+                                    </div>
+                                    <div class="service-info">
+                                        <h3 class="service-name">${provider.businessName()}</h3>
+                                        <p class="service-category">
+                                            <!-- <#if services??>
+                                                <#list services as service>
+                                                    <#if service.status?? && service.status().name() == "APPROVED">
+                                                        ${service.category().toString()}<br>
+                                                    </#if>
+                                                </#list>
+                                            </#if> -->
+                                        </p>
+                                        <div class="service-price text-muted">${provider.city()}, ${provider.state()}</div>
+                                        <div class="service-description">${provider.bio()}</div>
                                     </div>
                                 </div>
-                            </div>
-
-                            <!-- Service Card 2 -->
-                            <div class="service-card">
-                                <div class="service-image">
-                                    <img class="card-img-top" src="images/nail-painting.jpg" alt="Nail Painting" />
-                                </div>
-                                <div class="service-info">
-                                    <h3 class="service-name">Nail Painting</h3>
-                                    <p class="service-category">Nail Care</p>
-                                    <div class="service-price">$15-55 · 15 min to 1 hour</div>
-                                    <div class="service-description">Precision nail painting and polish application for
-                                        a clean, polished finish.</div>
-                                </div>
-                            </div>
-
-                            <!-- Service Card 3 -->
-                            <div class="service-card">
-                                <div class="service-image">
-                                    <img class="card-img-top" src="images/makeup.jpg" alt="Makeup Application" />
-                                </div>
-                                <div class="service-info">
-                                    <h3 class="service-name">Makeup Application</h3>
-                                    <p class="service-category">Makeup Artistry</p>
-                                    <div class="service-price">$75-150 · 30 min to 1 hour</div>
-                                    <div class="service-description">Professional makeup application for a polished,
-                                        camera-ready look.</div>
-                                </div>
-                            </div>
+                                <#else>
+                                    <div class="service-card">
+                                        <div class="service-description">Provider profiles will appear here after a
+                                            provider registers.</div>
+                                    </div>
+                            </#list>  
                         </div>
                     </div>
                 </section>

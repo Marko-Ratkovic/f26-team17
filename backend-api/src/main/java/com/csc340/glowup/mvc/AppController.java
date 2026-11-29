@@ -14,6 +14,7 @@ import com.csc340.glowup.enums.AccountRole;
 import com.csc340.glowup.enums.Weekday;
 import com.csc340.glowup.dto.CustomerResponse;
 import com.csc340.glowup.service.ProviderProfileService;
+import com.csc340.glowup.service.ServiceCatalogService;
 import com.csc340.glowup.service.BadRequestException;
 import com.csc340.glowup.service.ConflictException;
 import com.csc340.glowup.service.CustomerService;
@@ -26,15 +27,18 @@ import jakarta.validation.Valid;
 public class AppController {
 
     private final ProviderProfileService providerProfileService;
+    private final ServiceCatalogService catalogService;
     private final CustomerService customerService;
 
-    public AppController(ProviderProfileService providerProfileService, CustomerService customerService){
+    public AppController(ProviderProfileService providerProfileService, ServiceCatalogService catalogService, CustomerService customerService){
         this.providerProfileService = providerProfileService;
+        this.catalogService = catalogService;
         this.customerService = customerService;
     }
 
     @GetMapping("/")
     public String home(Model model){
+        model.addAttribute("providers", providerProfileService.listForCustomer());
         return "public/index";
     }
 

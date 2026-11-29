@@ -201,17 +201,17 @@ public class ProviderUiController {
         return "redirect:/providers/manage-services";
     }
 
-    @PostMapping("/services/{serviceId}/archive")
-    public String activeService(@PathVariable Long serviceId, HttpSession session,RedirectAttributes redirect){
-        Long providerId = UiSession.requireId(session,"provider" );
-        try{
-            catalogService.active(providerId, serviceId);
-            redirect.addFlashAttribute("success", "Service has been archived successfully.");
-        }catch (ConflictException e){
-            redirect.addFlashAttribute("error", e.getMessage());
-        }
-        return "redirect:/providers/manage-services";
-    }
+    // @PostMapping("/services/{serviceId}/archive")
+    // public String activeService(@PathVariable Long serviceId, HttpSession session,RedirectAttributes redirect){
+    //     Long providerId = UiSession.requireId(session,"provider" );
+    //     try{
+    //         catalogService.active(providerId, serviceId);
+    //         redirect.addFlashAttribute("success", "Service has been archived successfully.");
+    //     }catch (ConflictException e){
+    //         redirect.addFlashAttribute("error", e.getMessage());
+    //     }
+    //     return "redirect:/providers/manage-services";
+    // }
 
     private void addDashboardData(Long providerId, Model model){
         ProviderResponse provider = providerProfileService.getProfile(providerId);

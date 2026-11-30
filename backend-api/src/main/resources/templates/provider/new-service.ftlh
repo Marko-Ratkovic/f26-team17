@@ -11,24 +11,24 @@
                                 <p class="text-secondary sm ">Submit a service listing for review before it appears to customers.</p>
 
                             </div>
-                            <form class="provider-form" method="post" action="" enctype="multipart/form-data">
+                            <form class="provider-form" method="post" action="/providers/services" enctype="multipart/form-data">
                                 <div class="alert alert-info" role="note">
                                     New listings stay hidden from customers until an admin approves them. Check your service
                                     details against the <a href="../policies/terms.html">GlowUp terms</a> before submitting.
                                 </div>
                                 <div class="mb-3">
                                     <label for="svImg" class="form-label fw-bold">Upload service image</label>
-                                    <input class="form-control" type="file" id="svImg" name="image" accept="image/png,image/jpeg,image/webp" required>
+                                    <input class="form-control" type="file" id="svImg" name="imageFile" accept="image/png,image/jpeg,image/webp">
                                     <small class="form-help">Use an image you have permission to publish. The live backend should enforce file type and size limits.</small>
                                 </div>
                                 <div class="mb-3">
                                     <label for="svName" class="form-label fw-bold">Service name</label>
-                                    <input type="text" class="form-control" id="svName" name="serviceName"
-                                        placeholder="Pedicure" maxlength="80" required>
+                                    <input type="text" class="form-control" id="svName" name="name"
+                                        placeholder="" maxlength="80" required>
                                 </div>
                                 <div class="mb-3">
                                     <label for="svCategory" class="form-label fw-bold">Service category</label>
-                                    <select class="form-select" id="svCategory" name="serviceCategory" required>
+                                    <select class="form-select" id="svCategory" name="category" required>
                                         <option value="">Select a category</option>
                                         <option value="HAIR_STYLING">Hair Styling</option>
                                         <option value="NAIL_CARE">Nail Care</option>
@@ -45,18 +45,18 @@
                                 </div>
                                 <div class="mb-3">
                                     <label for="svDuration" class="form-label fw-bold">Duration (minutes)</label>
-                                    <input type="number" class="form-control" id="svDuration" name="durationMinutes"
-                                        placeholder="30" min="5" max="480" required>
+                                    <input type="number" class="form-control" id="svDuration" name="durationMin"
+                                        placeholder="" min="5" max="480" required>
                                 </div>
                                 <div class="mb-3">
                                     <label for="svPrice" class="form-label fw-bold">Price (USD)</label>
                                     <input type="number" class="form-control" id="svPrice" name="price"
-                                        placeholder="45" min="1" step="1" required>
+                                        placeholder="" min="1" step="1" required>
                                     <small class="form-help">Whole dollars. Shown to customers; no payment is taken in the app.</small>
                                 </div>
                                 <div class="d-flex justify-content-end align-items-center gap-2 mt-4">
-                                    <button type="submit" class="btn btn-dark" disabled>Submit for review</button>
-                                    <a href="manage-services.html" class="btn btn-outline-secondary">Cancel</a>
+                                    <button type="submit" class="btn btn-dark">Submit for review</button>
+                                    <a href="/providers/manage-services" class="btn btn-outline-secondary">Cancel</a>
                                 </div>
                             </form>
                         </div>

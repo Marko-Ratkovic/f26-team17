@@ -9,15 +9,21 @@ import com.csc340.glowup.enums.ServiceStatus;
 import com.csc340.glowup.repository.ProviderRepository;
 import com.csc340.glowup.repository.ProviderServiceRepository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.stereotype.Service;
 
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.EnumSet;
 import java.util.List;
 
 @Service
 @Transactional
 public class ServiceCatalogService {
-    private static final String DEFAULT_PICTURE_CONTENT_TYPE = "image/jpeg";
+    private static final String UPLOAD_DIR = "src/main/resources/static/images/services/";
 
     private final ProviderRepository providerRepository;
     private final ProviderServiceRepository providerServiceRepository;
@@ -93,6 +99,11 @@ public class ServiceCatalogService {
         return ProviderServiceResponse.from(providerService);
     }
 
+    ProviderService findService(Long serviceId){
+        return providerServiceRepository.findById(serviceId)
+                .orElseThrow(() -> new NotFoundException("Service " + serviceId + "was not found.")); 
+    }
+
     void archive(ProviderService providerService){
         providerService.setStatus(ServiceStatus.ARCHIVED);
         providerService.setIsVisible(false);
@@ -116,7 +127,6 @@ public class ServiceCatalogService {
             providerService.setPrice(request.price());
             providerService.setCategory(request.category());
             providerService.setDurationMin(request.durationMin());
-            providerService.setImagePath(request.imagePath());
     }
 
     private void submitForReview(ProviderService providerService) {
@@ -144,5 +154,22 @@ public class ServiceCatalogService {
     private void ensureProviderExists(Long providerId){
         if(!providerRepository.existsById(providerId))
             throw new NotFoundException("Provider "+providerId+" was not found.");
+    }
+
+    public void saveImg(Long serviceId, MultipartFile file){
+        String originalFileName = file.getOriginalFilename();
+        try{
+            String fileExtension = originalFileName.substring(originalFileName.lastIndexOf(".") + 1);
+            String newFileName = "service_" + serviceId + "." + fileExtension;
+            Path path = Paths.get(UPLOAD_DIR + newFileName);
+            InputStream inputStream = file.getInputStream();
+            Files.createDirectories(Paths.get(UPLOAD_DIR));
+            Files.copy(inputStream,path,StandardCopyOption.REPLACE_EXISTING);
+            ProviderService service = providerServiceRepository.findById(serviceId).orElseThrow(() -> new NotFoundException("Service " + serviceId + " was not found."));
+            service.setImagePath(newFileName);
+            providerServiceRepository.save(service);
+        } catch (Exception e){
+            e.printStackTrace();
+        }
     }
 }

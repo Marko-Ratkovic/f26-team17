@@ -29,7 +29,11 @@
                             <#list services as service>
                                 <div class="col-lg-6">
                                     <article class="card provider-service-card h-100">
-                                            <img src="/images/services/${(service.imagePath())!'service-default.jpg'}" class="provider-service-image" alt="${service.name()}">
+                                            <#if service.imagePath()?has_content>
+                                                <img src="/images/services/${service.imagePath()}" alt="${service.name()}" class="provider-service-image">
+                                            <#else>
+                                                <img src="/images/services/service-placeholder.svg" alt="${service.name()}" class="provider-service-image">
+                                            </#if>
                                             <div class="card-body d-flex flex-column">
                                                 <div class="provider-service-title">
                                                     <div>
@@ -56,7 +60,9 @@
                                                         </dl>
                                                         <#if service.status() == "APPROVED" && service.isVisible()>
                                                             <div class="d-flex flex-wrap gap-2 mt-auto align-items-center">
-                                                                <a href="edit-service.html" class="btn btn-appt-secondary">Edit listing</a>
+                                                                <form action="/providers/edit-service/${service.id()}">
+                                                                    <button class="btn btn-appt-primary" type="submit"> Edit listing</button>
+                                                                </form>
                                                                 <form action="/providers/services/${service.id()}/archive" method="post">
                                                                     <button class="btn btn-appt-cancel" type="submit" style="border-radius: var(--border-radius)">Archive</button>
                                                                 </form>

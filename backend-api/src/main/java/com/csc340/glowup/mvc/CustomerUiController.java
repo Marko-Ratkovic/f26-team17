@@ -1,6 +1,7 @@
 package com.csc340.glowup.mvc;
 
 import com.csc340.glowup.dto.*;
+import com.csc340.glowup.entity.*;
 import com.csc340.glowup.enums.*;
 import com.csc340.glowup.service.*;
 import jakarta.servlet.http.HttpSession;
@@ -12,6 +13,11 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -20,30 +26,36 @@ public class CustomerUiController {
 
     private final CustomerService customerService;
     private final AppointmentService appointmentService;
+    private final ProviderScheduleService providerScheduleService;
     private final Validator validator;
 
     public CustomerUiController(CustomerService customerService,
-                                AppointmentService appointmentService,
-                                Validator validator) {
+            AppointmentService appointmentService,
+            ProviderScheduleService providerScheduleService,
+            Validator validator) {
         this.customerService = customerService;
         this.appointmentService = appointmentService;
+        this.providerScheduleService = providerScheduleService;
         this.validator = validator;
     }
 
-    /* 
-     * The register form posts to /register until the role toggle runs, then to /{role}/register,
+    /*
+     * The register form posts to /register until the role toggle runs, then to
+     * /{role}/register,
      * so both paths are accepted for customer.
-     * When something is wrong the form is shown again with what the customer typed, except the
-     * field that caused the error (and the confirm password when it is no longer valid).
-    */ 
-    @PostMapping({"/register", "/customer/register"})
+     * When something is wrong the form is shown again with what the customer typed,
+     * except the
+     * field that caused the error (and the confirm password when it is no longer
+     * valid).
+     */
+    @PostMapping({ "/register", "/customer/register" })
     public String register(@RequestParam("name") String name,
-                           @RequestParam String email,
-                           @RequestParam String password,
-                           @RequestParam("confirm-password") String confirmPassword,
-                           @RequestParam(name = "customer-phone", required = false) String phoneNumber,
-                           HttpSession session,
-                           Model model) {
+            @RequestParam String email,
+            @RequestParam String password,
+            @RequestParam("confirm-password") String confirmPassword,
+            @RequestParam(name = "customer-phone", required = false) String phoneNumber,
+            HttpSession session,
+            Model model) {
         String error;
         Set<String> clear = new HashSet<>();
 
@@ -89,7 +101,7 @@ public class CustomerUiController {
         return "public/register";
     }
 
-    @GetMapping ("/customers/profile")
+    @GetMapping("/customers/profile")
     public String profile(HttpSession session, Model model) {
         Long customerId = UiSession.requireId(session, "customer");
         CustomerResponse customer = customerService.getById(customerId);
@@ -98,31 +110,33 @@ public class CustomerUiController {
         model.addAttribute("customer", customer);
         model.addAttribute("allergyLabel", allergyLabel(notes));
         model.addAttribute("allergyDetails", notes == null || isBlank(notes.allergyDetails())
-                ? "None listed." : notes.allergyDetails());
+                ? "None listed."
+                : notes.allergyDetails());
         model.addAttribute("sensitivities", notes == null || isBlank(notes.sensitivities())
-                ? "None listed." : notes.sensitivities());
+                ? "None listed."
+                : notes.sensitivities());
         model.addAttribute("savedProviders", customerService.getSavedProviders(customerId));
         model.addAttribute("bookedProviders", bookedProviders(appointmentService.listForCustomer(customerId)));
         return "customer/profile";
     }
 
-    @GetMapping ("/customers/browse-services")
+    @GetMapping("/customers/browse-services")
     public String browse(@RequestParam(required = false) String category,
-                         @RequestParam(required = false) String keyword,
-                         @RequestParam(required = false) String city,
-                         @RequestParam(required = false) String day,
-                         @RequestParam(required = false) String timeOfDay,
-                         @RequestParam(required = false) String minRating,
-                         @RequestParam(required = false) String sort,
-                         @RequestParam(defaultValue = "false") boolean savedOnly,
-                         HttpSession session,
-                         HttpServletRequest request,
-                         Model model) {
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) String day,
+            @RequestParam(required = false) String timeOfDay,
+            @RequestParam(required = false) String minRating,
+            @RequestParam(required = false) String sort,
+            @RequestParam(defaultValue = "false") boolean savedOnly,
+            HttpSession session,
+            HttpServletRequest request,
+            Model model) {
         Long customerId = UiSession.requireId(session, "customer");
 
         List<BrowseProviderDto> providers = customerService.browse(category, city, day, timeOfDay,
                 keyword, savedOnly, customerId, sort, parseMinRating(minRating));
-        
+
         // city drop-down lists the cities that have providers right now
         List<String> cities = customerService.browse(null, null, null, null, null, false, null, null, null).stream()
                 .map(BrowseProviderDto::city)
@@ -131,7 +145,7 @@ public class CustomerUiController {
                 .toList();
         List<Long> savedIds = customerService.getSavedProviders(customerId).stream()
                 .map(SavedProviderDto::id).toList();
-        
+
         model.addAttribute("providers", providers);
         model.addAttribute("savedIds", savedIds);
         model.addAttribute("cities", cities);
@@ -161,16 +175,16 @@ public class CustomerUiController {
 
     @PostMapping("/customers/saved-providers/{providerId}/save")
     public String saveProvider(@PathVariable Long providerId,
-                               @RequestParam(required = false) String returnTo,
-                               HttpSession session) {
+            @RequestParam(required = false) String returnTo,
+            HttpSession session) {
         customerService.saveProvider(UiSession.requireId(session, "customer"), providerId);
         return "redirect:" + safeReturnPath(returnTo);
     }
 
     @PostMapping("/customers/saved-providers/{providerId}/remove")
     public String removeSavedProvider(@PathVariable Long providerId,
-                                      @RequestParam(required = false) String returnTo,
-                                      HttpSession session) {
+            @RequestParam(required = false) String returnTo,
+            HttpSession session) {
         customerService.removeSavedProvider(UiSession.requireId(session, "customer"), providerId);
         return "redirect:" + safeReturnPath(returnTo);
     }
@@ -184,14 +198,15 @@ public class CustomerUiController {
         return "customer/edit-info";
     }
 
-    // When something is wrong the form is shown again with what was typed, except the field that caused the error.
+    // When something is wrong the form is shown again with what was typed, except
+    // the field that caused the error.
     @PostMapping("/customers/edit-info")
     public String saveInfo(@RequestParam String name,
-                           @RequestParam String email,
-                           @RequestParam(required = false) String phone,
-                           HttpSession session,
-                           Model model,
-                           RedirectAttributes redirect) {
+            @RequestParam String email,
+            @RequestParam(required = false) String phone,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirect) {
         Long customerId = UiSession.requireId(session, "customer");
         CustomerUpdateRequest request = new CustomerUpdateRequest(name, email, phone);
         String error;
@@ -239,11 +254,11 @@ public class CustomerUiController {
 
     @PostMapping("/customers/edit-allergies")
     public String saveAllergies(@RequestParam String allergyStatus,
-                                @RequestParam(required = false) String allergies,
-                                @RequestParam(required = false) String sensitivities,
-                                HttpSession session,
-                                Model model,
-                                RedirectAttributes redirect) {
+            @RequestParam(required = false) String allergies,
+            @RequestParam(required = false) String sensitivities,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirect) {
         Long customerId = UiSession.requireId(session, "customer");
         try {
             SafetyNotesDto dto = new SafetyNotesDto(parseAllergyStatus(allergyStatus), allergies, sensitivities);
@@ -252,8 +267,8 @@ public class CustomerUiController {
                 throw new BadRequestException(describe(violations));
             }
             customerService.updateSafetyNotes(customerId, dto);
-            redirect.addFlashAttribute("success", "Your beauty and safety notes were saved");
-            return "redirect:/customers/profile";           
+            redirect.addFlashAttribute("success", "Your beauty and safety notes were saved.");
+            return "redirect:/customers/profile";
         } catch (BadRequestException e) {
             model.addAttribute("error", e.getMessage());
             addNotesForm(model, allergyStatus, allergies, sensitivities);
@@ -270,11 +285,11 @@ public class CustomerUiController {
 
     @PostMapping("/customers/security")
     public String changePassword(@RequestParam String currentPassword,
-                                 @RequestParam String newPassword,
-                                 @RequestParam String confirmPassword,
-                                 HttpSession session,
-                                 Model model,
-                                 RedirectAttributes redirect) {
+            @RequestParam String newPassword,
+            @RequestParam String confirmPassword,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirect) {
         Long customerId = UiSession.requireId(session, "customer");
         try {
             if (!newPassword.equals(confirmPassword)) {
@@ -294,6 +309,43 @@ public class CustomerUiController {
         }
     }
 
+    // request an appointment
+    @GetMapping("/customers/book/{providerId}")
+    public String bookPage(@PathVariable Long providerId,
+            @RequestParam(required = false) Long serviceId,
+            HttpSession session,
+            Model model) {
+        UiSession.requireId(session, "customer");
+        addBookingForm(model, providerId, serviceId, "", "");
+        return "customer/book-appointment";
+    }
+
+    // The request only asks the provider; nothing is reserved until the provider
+    // confirms it.
+    @PostMapping("/customers/book/{providerId}")
+    public String book(@PathVariable Long providerId,
+            @RequestParam(required = false) Long serviceId,
+            @RequestParam(required = false) String date,
+            @RequestParam(required = false) String startTime,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirect) {
+        Long customerId = UiSession.requireId(session, "customer");
+        try {
+            if (serviceId == null) {
+                throw new BadRequestException("Please choose a service.");
+            }
+            appointmentService.book(customerId, new BookAppointmentRequest(serviceId, parseStart(date, startTime)));
+            redirect.addFlashAttribute("success",
+                    "Your request was sent. The provider will confirm or decline it, and nothing is reserved until they confirm.");
+            return "redirect:/customers/profile";
+        } catch (BadRequestException | ConflictException e) {
+            model.addAttribute("error", e.getMessage());
+            addBookingForm(model, providerId, serviceId, date, startTime);
+            return "customer/book-appointment";
+        }
+    }
+
     // Helper Methods
     private String allergyLabel(SafetyNotesDto notes) {
         if (notes == null || notes.allergyStatus() == null) {
@@ -306,12 +358,13 @@ public class CustomerUiController {
         };
     }
 
-    // one row per provider the customer has booked: name, number of appointments, number completed
+    // one row per provider the customer has booked: name, number of appointments,
+    // number completed
     private List<Map<String, Object>> bookedProviders(List<AppointmentResponse> appointments) {
         Map<Long, List<AppointmentResponse>> byProvider = appointments.stream()
                 .collect(Collectors.groupingBy(AppointmentResponse::providerId, LinkedHashMap::new,
-                Collectors.toList()));
-        
+                        Collectors.toList()));
+
         List<Map<String, Object>> rows = new ArrayList<>();
         byProvider.forEach((providerId, list) -> {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -394,20 +447,21 @@ public class CustomerUiController {
 
     private List<Map<String, String>> ratingOptions() {
         return List.of(
-            option("4.5", "4.5+ stars"),
-            option("4", "4.0+ stars"),
-            option("3.5", "3.5+ stars"));
+                option("4.5", "4.5+ stars"),
+                option("4", "4.0+ stars"),
+                option("3.5", "3.5+ stars"));
     }
 
     private List<Map<String, String>> sortOptions() {
         return List.of(
-            option("", "Recommended"),
-            option("TOP_RATED", "Top rated"),
-            option("MOST_REVIEWED", "Most reviewed"),
-            option("NEWEST", "Newest"));
+                option("", "Recommended"),
+                option("TOP_RATED", "Top rated"),
+                option("MOST_REVIEWED", "Most reviewed"),
+                option("NEWEST", "Newest"));
     }
 
-    // only paths inside the customer pages are allowed, so the redirect cannot leave the site
+    // only paths inside the customer pages are allowed, so the redirect cannot
+    // leave the site
     private String safeReturnPath(String returnTo) {
         if (returnTo != null && returnTo.startsWith("/customers/")) {
             return returnTo;
@@ -441,4 +495,40 @@ public class CustomerUiController {
                 .sorted()
                 .collect(Collectors.joining("; "));
     }
+
+    private void addBookingForm(Model model, Long providerId, Long serviceId, String date, String startTime) {
+        BrowseProviderDto provider = customerService.bookingOptions(providerId);
+        model.addAttribute("provider", provider);
+        model.addAttribute("hours", openingHours(providerId));
+        model.addAttribute("selectedServiceId", serviceId != null ? serviceId : provider.services().get(0).id());
+        model.addAttribute("formDate", orEmpty(date));
+        model.addAttribute("formTime", orEmpty(startTime));
+        model.addAttribute("minDate", LocalDate.now(Appointment.TIME_ZONE).toString());
+    }
+
+    // one row per open day, for example Monday: 4:00 PM to 8:00 PM
+    private List<Map<String, String>> openingHours(Long providerId) {
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("h:mm a", Locale.US);
+        List<Map<String, String>> rows = new ArrayList<>();
+        for (ProviderScheduleResponse hours : providerScheduleService.list(providerId, true)) {
+            String day = hours.weekday().name();
+            Map<String, String> row = new LinkedHashMap<>();
+            row.put("day", day.charAt(0) + day.substring(1).toLowerCase());
+            row.put("time", hours.openTime().format(format) + " to " + hours.closeTime().format(format));
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    private LocalDateTime parseStart(String date, String startTime) {
+        if (isBlank(date) || isBlank(startTime)) {
+            throw new BadRequestException("Please choose a date and a start time.");
+        }
+        try {
+            return LocalDateTime.of(LocalDate.parse(date), LocalTime.parse(startTime));
+        } catch (DateTimeParseException e) {
+            throw new BadRequestException("Please choose a date and a start time.");
+        }
+    }
+
 }

@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class CustomerService {
-    
+
     private final CustomerRepository customerRepository;
     private final UserAccountRepository userAccountRepository;
     private final CustomerSafetyNotesRepository safetyNotesRepository;
@@ -25,14 +25,14 @@ public class CustomerService {
     private final ReviewRepository reviewRepository;
     private final PasswordEncoder passwordEncoder;
 
-        public CustomerService(CustomerRepository customerRepository,
-                           UserAccountRepository userAccountRepository,
-                           CustomerSafetyNotesRepository safetyNotesRepository,
-                           ProviderRepository providerRepository,
-                           ProviderServiceRepository providerServiceRepository,
-                           ProviderScheduleRepository providerScheduleRepository,
-                           ReviewRepository reviewRepository,
-                           PasswordEncoder passwordEncoder) {
+    public CustomerService(CustomerRepository customerRepository,
+            UserAccountRepository userAccountRepository,
+            CustomerSafetyNotesRepository safetyNotesRepository,
+            ProviderRepository providerRepository,
+            ProviderServiceRepository providerServiceRepository,
+            ProviderScheduleRepository providerScheduleRepository,
+            ReviewRepository reviewRepository,
+            PasswordEncoder passwordEncoder) {
         this.customerRepository = customerRepository;
         this.userAccountRepository = userAccountRepository;
         this.safetyNotesRepository = safetyNotesRepository;
@@ -43,7 +43,7 @@ public class CustomerService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    //register()
+    // register()
     @Transactional
     public CustomerResponse register(CustomerRegisterRequest request) {
         String email = request.email().trim().toLowerCase();
@@ -68,12 +68,13 @@ public class CustomerService {
     }
 
     // authenticate(): used by the MVC login page.
-    // Every credential failure gives the same message so it does not reveal which emails exist.
+    // Every credential failure gives the same message so it does not reveal which
+    // emails exist.
     @Transactional(readOnly = true)
     public CustomerResponse authenticate(String email, String password) {
         UserAccount account = userAccountRepository.findByEmailIgnoreCase(email.trim())
                 .orElseThrow(() -> new BadRequestException("Invalid email or password."));
-        
+
         if (!passwordEncoder.matches(password, account.getPassword())
                 || account.getAccountRole() != AccountRole.CUSTOMER) {
             throw new BadRequestException("Invalid email or password.");
@@ -94,7 +95,7 @@ public class CustomerService {
         return CustomerResponse.from(customer);
     }
 
-    //update()
+    // update()
     @Transactional
     public CustomerResponse update(Long id, CustomerUpdateRequest request) {
         Customer customer = findCustomer(id);
@@ -109,7 +110,8 @@ public class CustomerService {
         }
 
         customer.setName(request.name().trim());
-        // phone number is optional, so null or blank clear it, otherwise normalize and set it.
+        // phone number is optional, so null or blank clear it, otherwise normalize and
+        // set it.
         account.setPhoneNumber(normalizePhone(request.phoneNumber()));
 
         return CustomerResponse.from(customer);
@@ -125,11 +127,12 @@ public class CustomerService {
                     created.setCustomer(customer);
                     return created;
                 });
-        
+
         boolean hasKnownAllergies = dto.allergyStatus() == AllergyStatus.KNOWN;
         String details = dto.allergyDetails() == null ? null : dto.allergyDetails().trim();
-        String sensitivities = (dto.sensitivities() == null || dto.sensitivities().isBlank()) 
-                ?  null : dto.sensitivities().trim();
+        String sensitivities = (dto.sensitivities() == null || dto.sensitivities().isBlank())
+                ? null
+                : dto.sensitivities().trim();
         if (hasKnownAllergies && (details == null || details.isEmpty())) {
             throw new BadRequestException("Allergy details are required when allergy status is KNOWN");
         }
@@ -164,44 +167,51 @@ public class CustomerService {
         Customer customer = findCustomer(customerId);
         Provider provider = providerRepository.findById(providerId)
                 .orElseThrow(() -> new NotFoundException("Provider not found."));
-        // only ACTIVE providers can be saved; anything else looks the same as a missing provider
+        // only ACTIVE providers can be saved; anything else looks the same as a missing
+        // provider
         if (provider.getUserAccount().getAccountStatus() != AccountStatus.ACTIVE) {
             throw new NotFoundException("Provider not found.");
         }
         customer.getSavedProviders().add(provider);
     }
- 
+
     @Transactional
     public void removeSavedProvider(Long customerId, Long providerId) {
         Customer customer = findCustomer(customerId);
         customer.getSavedProviders().removeIf(provider -> provider.getId().equals(providerId));
     }
- 
+
     @Transactional(readOnly = true)
     public List<SavedProviderDto> getSavedProviders(Long customerId) {
-        // inasctive providers stay saved but are hidden; they reappear if the provider is reinstated
+        // inactive providers stay saved but are hidden; they reappear if the provider
+        // is reinstated
         return findCustomer(customerId).getSavedProviders().stream()
                 .filter(provider -> provider.getUserAccount().getAccountStatus() == AccountStatus.ACTIVE)
                 .map(SavedProviderDto::from)
                 .toList();
     }
 
-    /* browse(): approved, visible services from active providers, grouped by provider.
-     All filters are optional and can be combined:
-       category   - a ServiceCategory name
-       city       - exact match, ignoring case
-       day        - a Weekday name; provider must be available that day
-       timeOfDay  - MORNING, AFTERNOON or EVENING; the provider is open some time in that range
-       keyword    - matches the provider name, or a service name or description
-       savedOnly  - true to show only the customer's saved providers (needs customerId)
-       customerId - whose saved providers to use with savedOnly
-       sort       - NEWEST, or no sort for an order that changes once a day
-       minRating  - only providers with at least this average rating (1 to 5); unrated providers are left out
-    */
+    /*
+     * browse(): approved, visible services from active providers, grouped by
+     * provider.
+     * All filters are optional and can be combined:
+     * category - a ServiceCategory name
+     * city - exact match, ignoring case
+     * day - a Weekday name; provider must be available that day
+     * timeOfDay - MORNING, AFTERNOON or EVENING; the provider is open some time in
+     * that range
+     * keyword - matches the provider name, or a service name or description
+     * savedOnly - true to show only the customer's saved providers (needs
+     * customerId)
+     * customerId - whose saved providers to use with savedOnly
+     * sort - NEWEST, or no sort for an order that changes once a day
+     * minRating - only providers with at least this average rating (1 to 5);
+     * unrated providers are left out
+     */
     @Transactional(readOnly = true)
-        public List<BrowseProviderDto> browse(String category, String city, String day, String timeOfDay,
-                                              String keyword, boolean savedOnly, Long customerId,
-                                              String sort, Double minRating) {
+    public List<BrowseProviderDto> browse(String category, String city, String day, String timeOfDay,
+            String keyword, boolean savedOnly, Long customerId,
+            String sort, Double minRating) {
         ServiceCategory wantedCategory = parseCategory(category);
         Weekday wantedDay = parseDay(day);
         TimeBlock wantedBlock = parseTimeOfDay(timeOfDay);
@@ -213,8 +223,7 @@ public class CustomerService {
         String wantedKeyword = (keyword == null || keyword.isBlank()) ? null : keyword.trim().toLowerCase();
         Set<Long> savedProviderIds = savedOnly ? savedProviderIds(customerId) : null;
 
-        List<ProviderService> services =
-                providerServiceRepository.findPublic(wantedCategory, null);
+        List<ProviderService> services = providerServiceRepository.findPublic(wantedCategory, null);
 
         Map<Long, List<ProviderService>> byProvider = new LinkedHashMap<>();
         for (ProviderService service : services) {
@@ -232,7 +241,7 @@ public class CustomerService {
             if (wantedKeyword != null && !matchesKeyword(service, wantedKeyword)) {
                 continue;
             }
-            byProvider.computeIfAbsent(provider.getId(), key -> new ArrayList<>()).add(service); 
+            byProvider.computeIfAbsent(provider.getId(), key -> new ArrayList<>()).add(service);
         }
 
         if (byProvider.isEmpty()) {
@@ -241,11 +250,11 @@ public class CustomerService {
 
         if (wantedDay != null || wantedBlock != null) {
             byProvider.keySet().removeIf(providerId -> providerScheduleRepository
-                .findAllByProviderIdAndIsAvailableTrue(providerId).stream()
-                .noneMatch(hours -> (wantedDay == null || hours.getWeekday() == wantedDay)
-                        && (wantedBlock == null || hours.overlaps(wantedBlock.start(), wantedBlock.end()))));
+                    .findAllByProviderIdAndIsAvailableTrue(providerId).stream()
+                    .noneMatch(hours -> (wantedDay == null || hours.getWeekday() == wantedDay)
+                            && (wantedBlock == null || hours.overlaps(wantedBlock.start(), wantedBlock.end()))));
         }
-        
+
         Map<Long, ReviewRepository.RatingSummary> ratings = new HashMap<>();
         for (ReviewRepository.RatingSummary rating : reviewRepository.findRatingsForAllProviders()) {
             ratings.put(rating.getProviderId(), rating);
@@ -265,11 +274,13 @@ public class CustomerService {
 
         Comparator<BrowseProviderDto> byRating = Comparator.comparing(BrowseProviderDto::averageRating,
                 Comparator.nullsLast(Comparator.reverseOrder()));
-        Comparator<BrowseProviderDto> byReviewCount = Comparator.comparingLong(BrowseProviderDto::reviewCount).reversed();
+        Comparator<BrowseProviderDto> byReviewCount = Comparator.comparingLong(BrowseProviderDto::reviewCount)
+                .reversed();
         if (wantedSort == BrowseSort.NEWEST) {
             Map<Long, OffsetDateTime> newest = new HashMap<>();
             byProvider.forEach((providerId, group) -> newest.put(providerId, newestCreatedAt(group)));
-            providers.sort(Comparator.comparing(provider -> newest.get(provider.providerId()), Comparator.reverseOrder()));
+            providers.sort(
+                    Comparator.comparing(provider -> newest.get(provider.providerId()), Comparator.reverseOrder()));
         } else if (wantedSort == BrowseSort.TOP_RATED) {
             providers.sort(byRating.thenComparing(byReviewCount));
         } else if (wantedSort == BrowseSort.MOST_REVIEWED) {
@@ -281,15 +292,25 @@ public class CustomerService {
         return providers;
     }
 
+    // bookingOptions(): the provider and the services a customer can book right now
+    @Transactional(readOnly = true)
+    public BrowseProviderDto bookingOptions(Long providerId) {
+        List<ProviderService> services = providerServiceRepository.findPublic(null, providerId);
+        if (services.isEmpty()) {
+            throw new NotFoundException("Provider not found.");
+        }
+        return BrowseProviderDto.from(services, null, 0);
+    }
 
     // Helper methods
-    
+
     private Customer findCustomer(Long id) {
         return customerRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Customer not found."));
     }
 
-    // keeps the 10 digits of a US phone number (a leading 1 is dropped); blank becomes null
+    // keeps the 10 digits of a US phone number (a leading 1 is dropped); blank
+    // becomes null
     private String normalizePhone(String phone) {
         if (phone == null || phone.isBlank()) {
             return null;
@@ -308,7 +329,7 @@ public class CustomerService {
         try {
             return ServiceCategory.valueOf(category.trim().toUpperCase());
         } catch (IllegalArgumentException e) {
-            throw new  BadRequestException("Unknown service category.");
+            throw new BadRequestException("Unknown service category.");
         }
     }
 
@@ -345,7 +366,8 @@ public class CustomerService {
         }
     }
 
-    // a provider name match keeps all of that provider's services; otherwise the service itself must match
+    // a provider name match keeps all of that provider's services; otherwise the
+    // service itself must match
     private boolean matchesKeyword(ProviderService service, String keyword) {
         return containsIgnoreCase(service.getProvider().getName(), keyword)
                 || containsIgnoreCase(service.getName(), keyword)

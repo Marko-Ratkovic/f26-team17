@@ -119,13 +119,14 @@
                                         </#list>
                                     </ul>
                                     <div class="d-flex gap-2 provider-card-actions">
+                                        <a class="btn btn-appt-secondary" style="flex: 0 0 auto" href="/customers/book/${p.providerId()?c}">Book appointment</a>
                                         <#if savedIds?seq_contains(p.providerId())>
-                                            <form method="post" action="/customers/saved-providers/${p.providerId()?c}/remove">
+                                                <form method="post" style="flex: 0 0 auto;" action="/customers/saved-providers/${p.providerId()?c}/remove">
                                                 <input type="hidden" name="returnTo" value="${returnTo}">
-                                                <button type="submit" class="btn btn-appt-secondary" aria-label="Remove ${p.name()} from saved providers">Saved &middot; Remove</button>
+                                                <button type="submit" class="btn btn-appt-secondary" aria-label="Remove ${p.name()} from saved providers">Remove</button>
                                             </form>
                                         <#else>
-                                            <form method="post" action="/customers/saved-providers/${p.providerId()?c}/save">
+                                            <form method="post" style="flex: 0 0 auto;" action="/customers/saved-providers/${p.providerId()?c}/save">
                                                 <input type="hidden" name="returnTo" value="${returnTo}">
                                                 <button type="submit" class="btn btn-appt-secondary" aria-label="Save ${p.name()}">Save</button>
                                             </form>

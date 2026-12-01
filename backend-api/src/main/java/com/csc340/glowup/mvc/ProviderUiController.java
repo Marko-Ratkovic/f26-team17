@@ -18,8 +18,12 @@ import com.csc340.glowup.dto.ProviderUpdateScheduleRequest;
 import com.csc340.glowup.dto.AppointmentReasonRequest;
 import com.csc340.glowup.dto.AppointmentDetailResponse;
 import com.csc340.glowup.dto.SafetyNotesDto;
+import com.csc340.glowup.dto.ProviderServiceRequest;
+import com.csc340.glowup.dto.ProviderServiceResponse;
 import com.csc340.glowup.entity.ProviderService;
 import com.csc340.glowup.service.CustomerService;
+import com.csc340.glowup.service.ForbiddenException;
+import com.csc340.glowup.service.NotFoundException;
 import com.csc340.glowup.service.AppointmentService;
 import com.csc340.glowup.service.ConflictException;
 import com.csc340.glowup.service.ProviderProfileService;
@@ -188,6 +192,57 @@ public class ProviderUiController {
         model.addAttribute("provider",providerProfileService.getProfile(providerId));
         return "/provider/new-service";
     }
+
+    @PostMapping("/services")
+    public String createService(HttpSession session, @Valid ProviderServiceRequest request, MultipartFile imageFile, RedirectAttributes redirect){
+        Long providerId = UiSession.requireId(session, "provider");
+        try{
+            ProviderServiceResponse service = catalogService.create(providerId,request);
+            Long serviceId = service.id();
+            if(imageFile != null && !imageFile.isEmpty()){
+                catalogService.saveImg(serviceId, imageFile);
+            }
+            redirect.addFlashAttribute("success", "A new service has been added successfully and waiting for admin review.");
+        } catch (ForbiddenException e){
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/providers/manage-services";
+    }
+
+    @GetMapping("/edit-service/{serviceId}")
+    public String editService(HttpSession session, @PathVariable Long serviceId,Model model){
+        Long providerId = UiSession.requireId(session, "provider");
+        ProviderServiceResponse service = catalogService.listServices(providerId).stream()
+            .filter(item -> item.id().equals(serviceId))
+            .findFirst()
+            .orElseThrow(() -> new NotFoundException("Service " + serviceId + "was not found."));
+        model.addAttribute("service",service);
+        return "/provider/edit-service";
+    }
+
+    @PostMapping("/services/{serviceId}/archive")
+    public String archiveService(@PathVariable Long serviceId, HttpSession session,RedirectAttributes redirect){
+        Long providerId = UiSession.requireId(session,"provider" );
+        try{
+            catalogService.archive(providerId, serviceId);
+            redirect.addFlashAttribute("success", "Service has been archived successfully.");
+        }catch (ConflictException e){
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/providers/manage-services";
+    }
+
+    // @PostMapping("/services/{serviceId}/archive")
+    // public String activeService(@PathVariable Long serviceId, HttpSession session,RedirectAttributes redirect){
+    //     Long providerId = UiSession.requireId(session,"provider" );
+    //     try{
+    //         catalogService.active(providerId, serviceId);
+    //         redirect.addFlashAttribute("success", "Service has been archived successfully.");
+    //     }catch (ConflictException e){
+    //         redirect.addFlashAttribute("error", e.getMessage());
+    //     }
+    //     return "redirect:/providers/manage-services";
+    // }
 
     private void addDashboardData(Long providerId, Model model){
         ProviderResponse provider = providerProfileService.getProfile(providerId);

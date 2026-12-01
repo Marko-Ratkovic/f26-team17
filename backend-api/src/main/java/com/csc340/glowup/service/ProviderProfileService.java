@@ -94,6 +94,12 @@ public class ProviderProfileService {
     }
 
     @Transactional(readOnly = true)
+    public List<ProviderResponse> listForCustomer(){
+        List<Provider> providers = providerRepository.findByUserAccountAccountStatus(AccountStatus.ACTIVE);
+        return providers.stream().map(ProviderResponse::from).toList();
+    }
+
+    @Transactional(readOnly = true)
     public ProviderResponse getPublicProfile(Long providerId){
         Provider provider = findProvider(providerId);
         if (provider.getUserAccount().getAccountStatus() != AccountStatus.ACTIVE) {

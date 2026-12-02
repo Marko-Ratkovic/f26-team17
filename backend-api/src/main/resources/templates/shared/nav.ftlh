@@ -25,7 +25,7 @@
                     <a href="/customers/browse-services" class="nav-link under-scored">Browse Services &amp; Providers</a>
                 </li>
                 <li class="nav-item">
-                    <a href="#" class="nav-link under-scored">My Appointments</a>
+                    <a href="/customers/appointments" class="nav-link under-scored">My Appointments</a>
                 </li>
                 <li class="nav-item">
                     <a href="/customers/profile" class="nav-link under-scored">My Profile</a>

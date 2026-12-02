@@ -338,7 +338,7 @@ public class CustomerUiController {
             appointmentService.book(customerId, new BookAppointmentRequest(serviceId, parseStart(date, startTime)));
             redirect.addFlashAttribute("success",
                     "Your request was sent. The provider will confirm or decline it, and nothing is reserved until they confirm.");
-            return "redirect:/customers/profile";
+            return "redirect:/customers/appointments";
         } catch (BadRequestException | ConflictException e) {
             model.addAttribute("error", e.getMessage());
             addBookingForm(model, providerId, serviceId, date, startTime);

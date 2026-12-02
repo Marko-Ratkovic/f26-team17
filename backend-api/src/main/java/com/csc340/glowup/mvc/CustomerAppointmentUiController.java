@@ -1,0 +1,140 @@
+package com.csc340.glowup.mvc;
+
+import com.csc340.glowup.dto.*;
+import com.csc340.glowup.enums.*;
+import com.csc340.glowup.service.AppointmentService;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+
+// The customer's appointment page controller: the history list and canceling appointments
+@Controller
+public class CustomerAppointmentUiController {
+
+    private final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy 'at' h:mm a",
+            Locale.US);
+    private final AppointmentService appointmentService;
+
+    public CustomerAppointmentUiController(AppointmentService appointmentService) {
+        this.appointmentService = appointmentService;
+    }
+
+    @GetMapping("/customers/appointments")
+    public String appointments(HttpSession session, Model model) {
+        Long customerId = UiSession.requireId(session, "customer");
+
+        List<AppointmentResponse> upcoming = new ArrayList<>();
+        List<AppointmentResponse> completed = new ArrayList<>();
+        List<AppointmentResponse> closed = new ArrayList<>();
+        for (AppointmentResponse appointment : appointmentService.listForCustomer(customerId)) {
+            if (appointment.completed()) {
+                completed.add(appointment);
+            } else if (isUpcoming(appointment)) {
+                upcoming.add(appointment);
+            } else {
+                closed.add(appointment);
+            }
+        }
+
+        // soonest first for what is coming up, newest first for the past
+        upcoming.sort(Comparator.comparing(AppointmentResponse::startAt));
+        completed.sort(Comparator.comparing(AppointmentResponse::startAt).reversed());
+        closed.sort(Comparator.comparing(AppointmentResponse::startAt).reversed());
+
+        model.addAttribute("upcoming", rows(upcoming));
+        model.addAttribute("completed", rows(completed));
+        model.addAttribute("closed", rows(closed));
+        return "customer/my-appointments";
+    }
+
+    // The service decides who may cancel what; a refused cancel shows the error page.
+    @PostMapping("/customers/appointments/{appointmentId}/cancel")
+    public String cancel(@PathVariable Long appointmentId,
+            @RequestParam(required = false) String reason,
+            HttpSession session,
+            RedirectAttributes redirect) {
+        Long customerId = UiSession.requireId(session, "customer");
+        appointmentService.cancelByCustomer(customerId, appointmentId, reason);
+        redirect.addFlashAttribute("success", "Your appointment was cancelled.");
+        return "redirect:/customers/appointments";
+    }
+
+    // helper methods
+
+    private List<Map<String, Object>> rows(List<AppointmentResponse> appointments) {
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (AppointmentResponse appointment : appointments) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("id", appointment.id());
+            row.put("title", appointment.serviceName() + " with " + appointment.providerName());
+            row.put("when", appointment.startAt().format(dateFormatter));
+            row.put("minutes", appointment.durationMin());
+            row.put("price", appointment.price());
+            row.put("status", statusLabel(appointment));
+            row.put("requested", appointment.status() == AppointmentStatus.REQUESTED && !appointment.expired());
+            row.put("note", note(appointment));
+            row.put("canCancel", isUpcoming(appointment));
+            row.put("cancelText", appointment.status() == AppointmentStatus.REQUESTED ? "Cancel request"
+                    : "Cancel confirmed appointment");
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    // a waiting request or a confirmed appointment that has not happened yet
+    private boolean isUpcoming(AppointmentResponse appointment) {
+        return (appointment.status() == AppointmentStatus.REQUESTED && !appointment.expired())
+                || appointment.status() == AppointmentStatus.CONFIRMED;
+    }
+
+    private String statusLabel(AppointmentResponse appointment) {
+        if (appointment.expired()) {
+            return "Expired";
+        }
+        if (appointment.completed()) {
+            return "Completed";
+        }
+        return switch (appointment.status()) {
+            case REQUESTED -> "Requested";
+            case CONFIRMED -> "Confirmed";
+            case DECLINED -> "Declined";
+            case CANCELLED ->
+                appointment.cancelledBy() == AccountRole.PROVIDER ? "Cancelled by provider"
+                : appointment.cancelledBy() == AccountRole.CUSTOMER ? "Cancelled by customer"
+                : "Cancelled";
+            case COMPLETED -> "Completed";
+            case RESCHEDULED -> "Rescheduled";
+        };
+    }
+
+    // the short explanation under a card, or null when there is nothing to add
+    private String note(AppointmentResponse appointment) {
+        if (appointment.expired()) {
+            return "The start time passed before " + appointment.providerName() + " answered.";
+        }
+
+        if (appointment.status() == AppointmentStatus.REQUESTED) {
+            return appointment.rescheduledFromId() != null
+                    ? "Waiting for " + appointment.providerName() + " to accept this new time. "
+                            + "Your original appointment stays confirmed until then."
+                    : "Waiting for " + appointment.providerName() + " to confirm or decline. "
+                            + "If they have not answered by the start time, the request will expire.";
+        }
+
+        if (appointment.status() == AppointmentStatus.RESCHEDULED) {
+            return "Replaced by the new time you requested.";
+        }
+
+        boolean hasReason = appointment.statusReason() != null && !appointment.statusReason().isBlank();
+        if ((appointment.status() == AppointmentStatus.DECLINED || appointment.status() == AppointmentStatus.CANCELLED)
+                && hasReason) {
+            return "Reason: " + appointment.statusReason();
+        }
+        return null;
+    }
+}

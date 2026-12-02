@@ -77,7 +77,7 @@
                                     </div>
                                 </#list>
                             </#if>
-                            <a class="btn profile-edit-btn" href="#">View appointment history</a>
+                            <a class="btn profile-edit-btn" href="/customers/appointments">View appointment history</a>
                         </div>
                     </section>
 

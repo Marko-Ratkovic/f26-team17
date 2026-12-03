@@ -112,7 +112,7 @@
 
 ### 2.2 Provider
 
-- **US-5 — Manage provider profile** \
+- **US-5 — Create and update profile** \
   *Story:* As a provider, I want a public professional profile so customers can find and evaluate me.
   ```gherkin
   Scenario: Register as a provider
@@ -125,6 +125,12 @@
     Then the changes are saved and shown publicly
     And certifications are labeled self-reported
     And my email and phone never appear on public pages
+
+  Scenario: Set availability
+    When I save my week, setting each weekday as closed or open with an opening and closing time
+    Then customers can only request times that fit inside those hours
+    And a closed day keeps its hours, so I can reopen it later
+    And changing availability never cancels confirmed appointments
   ```
 
 - **US-6 — Manage services** \
@@ -146,16 +152,10 @@
     And unanswered requests for it are declined, while confirmed appointments stay as booked
   ```
 
-- **US-7 — Manage availability and appointments** \
-  *Story:* As a provider, I want to set my availability and handle booking requests.
+- **US-7 — Manage appointments** \
+  *Story:* As a provider, I want to handle my booking requests.
   ```gherkin
-  Scenario: Set availability
-    When I save my week, setting each weekday as closed or open with an opening and closing time
-    Then customers can only request times that fit inside those hours
-    And a closed day keeps its hours, so I can reopen it later
-    And changing availability never cancels confirmed appointments
-
-  Scenario: Respond to a request or reschedule
+  Scenario: Confirm or decline to a requested appointment
     When I confirm, decline, or accept a new time for a request
     Then the change is saved with a timestamp and the customer is emailed
     And confirming prevents double-booking that time

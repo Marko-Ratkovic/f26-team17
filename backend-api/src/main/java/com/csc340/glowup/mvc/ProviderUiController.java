@@ -15,12 +15,14 @@ import com.csc340.glowup.dto.ProviderResponse;
 import com.csc340.glowup.dto.ProviderScheduleResponse;
 import com.csc340.glowup.dto.ProviderUpdateRequest;
 import com.csc340.glowup.dto.ProviderUpdateScheduleRequest;
+import com.csc340.glowup.dto.ReplyRequest;
 import com.csc340.glowup.dto.AppointmentReasonRequest;
 import com.csc340.glowup.dto.AppointmentDetailResponse;
 import com.csc340.glowup.dto.SafetyNotesDto;
 import com.csc340.glowup.dto.ProviderServiceRequest;
 import com.csc340.glowup.dto.ProviderServiceResponse;
 import com.csc340.glowup.entity.ProviderService;
+import com.csc340.glowup.enums.AccountStatus;
 import com.csc340.glowup.service.CustomerService;
 import com.csc340.glowup.service.ForbiddenException;
 import com.csc340.glowup.service.NotFoundException;
@@ -31,6 +33,7 @@ import com.csc340.glowup.service.ProviderScheduleService;
 import com.csc340.glowup.service.ReviewService;
 import com.csc340.glowup.service.ServiceCatalogService;
 
+import jakarta.persistence.EnumType;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
@@ -63,6 +66,9 @@ public class ProviderUiController {
     public String dashboard(HttpSession session, Model model){
         Long providerId = UiSession.requireId(session,"provider");
         addDashboardData(providerId,model);
+        if(providerProfileService.getProfile(providerId).accountStatus()==AccountStatus.ACTIVE){
+            model.addAttribute("reviewStat",reviewService.listForProvider(providerId));
+        }
         return "/provider/dashboard";
     }
 
@@ -118,12 +124,13 @@ public class ProviderUiController {
         Long providerId = UiSession.requireId(session,"provider" );
         providerScheduleService.updateWeek(providerId, providerUpdateScheduleRequest);
         redirect.addFlashAttribute("success", "Your availability hours have been updated.");
-        return "redirect:/providers/profile";
+        return "redirect:/providers/profile#provider-availability";
     }
 
     @GetMapping("/manage-appointments")
     public String manageAppointments(HttpSession session, Model model){
         Long providerId = UiSession.requireId(session, "provider");
+        model.addAttribute("provider", providerProfileService.getProfile(providerId));
         model.addAttribute("appointments",appointmentService.listForProvider(providerId));
         return "/provider/manage-appointments";
     }
@@ -220,6 +227,19 @@ public class ProviderUiController {
         return "/provider/edit-service";
     }
 
+    @PostMapping("/services/{serviceId}/edit")
+    public String updateService(HttpSession session, @PathVariable Long serviceId, @Valid ProviderServiceRequest request, MultipartFile imageFile, RedirectAttributes redirect){
+        Long providerId = UiSession.requireId(session,"provider" );
+        try{
+            catalogService.update(providerId, serviceId, request,imageFile);
+            redirect.addFlashAttribute("success", "Service's detail has been submitted successfully and waiting for admin's review.");
+        }
+        catch (ConflictException e){
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/providers/manage-services";
+    }
+
     @PostMapping("/services/{serviceId}/archive")
     public String archiveService(@PathVariable Long serviceId, HttpSession session,RedirectAttributes redirect){
         Long providerId = UiSession.requireId(session,"provider" );
@@ -232,24 +252,37 @@ public class ProviderUiController {
         return "redirect:/providers/manage-services";
     }
 
-    // @PostMapping("/services/{serviceId}/archive")
-    // public String activeService(@PathVariable Long serviceId, HttpSession session,RedirectAttributes redirect){
-    //     Long providerId = UiSession.requireId(session,"provider" );
-    //     try{
-    //         catalogService.active(providerId, serviceId);
-    //         redirect.addFlashAttribute("success", "Service has been archived successfully.");
-    //     }catch (ConflictException e){
-    //         redirect.addFlashAttribute("error", e.getMessage());
-    //     }
-    //     return "redirect:/providers/manage-services";
-    // }
+    @PostMapping("/services/{serviceId}/active")
+    public String activeService(@PathVariable Long serviceId, HttpSession session,RedirectAttributes redirect){
+        Long providerId = UiSession.requireId(session,"provider" );
+        try{
+            catalogService.active(providerId, serviceId);
+            redirect.addFlashAttribute("success", "Service has been listed successfully.");
+        }catch (ConflictException e){
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/providers/manage-services";
+    }
+
+    @GetMapping("/reviews")
+    public String listReviews(HttpSession session, Model model){
+        Long providerId = UiSession.requireId(session,"provider" );
+        model.addAttribute("reviewStat",reviewService.listForProvider(providerId));
+        return "provider/reviews";
+    }
+
+    @PostMapping("/reviews/{reviewId}/reply")
+    public String replyReview(@PathVariable Long reviewId,@Valid ReplyRequest request, HttpSession session){
+        Long providerId = UiSession.requireId(session,"provider" );
+        reviewService.reply(providerId, reviewId, request);
+        return "redirect:/providers/dashboard#recent-reviews";
+    }
 
     private void addDashboardData(Long providerId, Model model){
         ProviderResponse provider = providerProfileService.getProfile(providerId);
         model.addAttribute("provider",provider);
         model.addAttribute("appointments", appointmentService.listForProvider(providerId));
         model.addAttribute("services", catalogService.listServices(providerId));
-        // model.addAttribute("reviews",reviewService.listForProvider(providerId));
     }
 }
 

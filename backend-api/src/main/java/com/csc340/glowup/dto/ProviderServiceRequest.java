@@ -16,6 +16,5 @@ public record ProviderServiceRequest(
     @Size(max = 2000) String description,
     @NotNull @DecimalMin("1") @Digits(integer = 8, fraction = 0, message = "must be a whole-dollar amount") BigDecimal price,
     @NotNull ServiceCategory category,
-    @NotNull @Min(1) Integer durationMin,
-    @Size(max = 255) String imagePath){
+    @NotNull @Min(1) Integer durationMin){
 }

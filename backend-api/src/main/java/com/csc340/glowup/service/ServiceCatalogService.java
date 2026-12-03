@@ -52,7 +52,7 @@ public class ServiceCatalogService {
     }
 
     public ProviderServiceResponse update(
-            Long providerId, Long serviceId, ProviderServiceRequest request){
+            Long providerId, Long serviceId, ProviderServiceRequest request, MultipartFile imageFile){
         ProviderService providerService = providerServiceRepository.findByIdForUpdate(serviceId)
                 .orElseThrow(() -> new NotFoundException("Service "+serviceId+" was not found."));
         if(!providerService.getProvider().getId().equals(providerId)){
@@ -78,6 +78,11 @@ public class ServiceCatalogService {
             draft.setProvider(providerService.getProvider());
             draft.setParentService(providerService);
             apply(draft,request);
+            if(imageFile != null && !imageFile.isEmpty()){
+                saveImg(draft.getId(), imageFile);
+            } else {
+                draft.setImagePath(providerService.getImagePath());
+            }
             submitForReview(draft);
             return ProviderServiceResponse.from(providerServiceRepository.save(draft));
         }
@@ -104,14 +109,29 @@ public class ServiceCatalogService {
                 .orElseThrow(() -> new NotFoundException("Service " + serviceId + "was not found.")); 
     }
 
+    public ProviderServiceResponse active(Long providerId, Long serviceId){
+        ProviderService providerService = providerServiceRepository.findByIdForUpdate(serviceId)
+                .orElseThrow(() -> new NotFoundException("Service "+serviceId+" was not found."));
+        if(!providerService.getProvider().getId().equals(providerId)){
+            throw new NotFoundException("Service "+serviceId+" was not found for provider "+providerId+".");
+        }
+        if(providerService.getStatus() == ServiceStatus.APPROVED){
+            throw new ConflictException("This service is already approved.");
+        }
+        active(providerService);
+        return ProviderServiceResponse.from(providerService);
+    }
+
     void archive(ProviderService providerService){
         providerService.setStatus(ServiceStatus.ARCHIVED);
         providerService.setIsVisible(false);
-        for(ProviderService draft : providerServiceRepository.findAllByParentServiceIdAndStatusIn(
-                providerService.getId(), EnumSet.of(ServiceStatus.PENDING, ServiceStatus.CHANGES_REQUESTED))){
-            draft.setStatus(ServiceStatus.ARCHIVED);
-            draft.setIsVisible(false);
-        }
+        providerServiceRepository.save(providerService);
+        appointmentService.declineRequestsForArchivedService(providerService.getId());
+    }
+
+    void active(ProviderService providerService){
+        providerService.setStatus(ServiceStatus.APPROVED);
+        providerService.setIsVisible(true);
         providerServiceRepository.save(providerService);
         appointmentService.declineRequestsForArchivedService(providerService.getId());
     }

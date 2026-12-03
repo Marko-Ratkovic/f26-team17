@@ -118,7 +118,7 @@ public class ReviewService {
         if (review.getReplyText() != null) {
             throw new ConflictException("You have already replied to this review.");
         }
-        review.setReplyText(request.text().trim());
+        review.setReplyText(request.reply().trim());
         review.setReplyStatus(ContentStatus.VISIBLE);
         review.setRepliedAt(OffsetDateTime.now());
         return ReviewResponse.from(review);

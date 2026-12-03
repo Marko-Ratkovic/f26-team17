@@ -6,6 +6,6 @@ public record ProviderReviewsResponse(
     Long providerId,
     String providerName,
     Double averageRating,
-    long reviewCount,
+    Long reviewCount,
     List<ReviewResponse> reviews) {
 }

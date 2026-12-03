@@ -6,6 +6,7 @@ import com.csc340.glowup.enums.ContentStatus;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 
 public record ReviewResponse(
     Long id,
@@ -19,10 +20,11 @@ public record ReviewResponse(
     String comment,
     ContentStatus status,
     boolean editable,
+    String reviewDate,
     OffsetDateTime createdAt,
     OffsetDateTime editedAt,
     String reply,
-    OffsetDateTime repliedAt) {
+    String repliedAt) {
 
     // a hidden reply is left out
     public static ReviewResponse from(Review review) {
@@ -40,9 +42,15 @@ public record ReviewResponse(
                 review.getComment(),
                 review.getStatus(),
                 review.getStatus() == ContentStatus.VISIBLE && review.getReplyText() == null,
+                formattedDate(review.getCreatedAt()),
                 review.getCreatedAt(),
                 review.getEditedAt(),
                 replyVisible ? review.getReplyText() : null,
-                replyVisible ? review.getRepliedAt() : null);
+                replyVisible ? formattedDate(review.getRepliedAt()) : null);
+    }
+
+    public static String formattedDate(OffsetDateTime starTime){
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm a - MMM dd, yyy");
+        return starTime.format(formatter);
     }
 }

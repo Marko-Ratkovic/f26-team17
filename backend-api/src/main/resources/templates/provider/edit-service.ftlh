@@ -10,7 +10,7 @@
                                 <p class="text-secondary sm ">Submit a service listing for review before it appears to customers.</p>
 
                             </div>
-                            <form class="provider-form" method="post" action="" enctype="multipart/form-data">
+                            <form class="provider-form" method="post" action="/providers/services/${service.id()}/edit" enctype="multipart/form-data">
                                 <div class="alert alert-info" role="note">
                                     Edit listing keep the old version stay visible to customers and new version will replace after an admin approves them. Check your service
                                     details against the <a href="../policies/terms.html">GlowUp terms</a> before submitting.
@@ -35,12 +35,12 @@
                                     <#assign current = (service.category()?string)!''>
                                     <select class="form-select" id="svCategory" name="category" required>
                                         <option value="">Select a category</option>
-                                        <option value="HAIR_STYLING">Hair Styling</option>
-                                        <option value="NAIL_CARE">Nail Care</option>
-                                        <option value="MAKEUP_ARTISTRY">Makeup Artistry</option>
-                                        <option value="SKINCARE">Skincare</option>
-                                        <option value="BROWS_AND_LASHES">Brows &amp; Lashes</option>
-                                        <option value="HAIR_REMOVAL">Hair Removal &amp; Body Grooming</option>
+                                        <option value="HAIR_STYLING" <#if current="Hair Styling"> selected </#if> >Hair Styling</option>
+                                        <option value="NAIL_CARE" <#if current="Nail Care"> selected </#if>>Nail Care</option>
+                                        <option value="MAKEUP_ARTISTRY" <#if current="Makeup Artistry"> selected </#if>>Makeup Artistry</option>
+                                        <option value="SKINCARE" <#if current="Skincare"> selected </#if>>Skincare</option>
+                                        <option value="BROWS_AND_LASHES" <#if current="Brows & Lashes"> selected </#if>>Brows &amp; Lashes</option>
+                                        <option value="HAIR_REMOVAL" <#if current="Hair Removal & Body Grooming"> selected </#if>>Hair Removal &amp; Body Grooming</option>
                                     </select>
                                 </div>
                                 <div class="mb-3">

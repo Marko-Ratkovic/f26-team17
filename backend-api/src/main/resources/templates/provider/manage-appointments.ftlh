@@ -1,7 +1,7 @@
 <#assign pageTitle="Manage Appointments - GlowUp">
     <#include "/shared/head.ftlh">
         <#include "/shared/nav.ftlh">
-            <#if provider?? && provider.accountStatus?? && provider.accountStatus().name()=="PENDING_APPROVAL">
+           <#if provider?? && provider.accountStatus?? && provider.accountStatus().name() == "PENDING_APPROVAL">
                 <main>
                     <section class="section">
                         <div class="container">
@@ -9,17 +9,14 @@
                                 <div>
                                     <p class="provider-eyebrow">PROVIDER WORKSPACE</p>
                                     <h1>Welcome back, ${provider.name()}!</h1>
-                                    <p>Your account is pending review. Please wait for approval to view additional
-                                        features. You can edit your profile
-                                        <a href="/providers/profile" style="color:antiquewhite">here</a> or in My
-                                        Profile tab.
-                                    </p>
+                                    <p>Your account is pending review. Please wait for approval to view additional features. You can edit your profile 
+                                        <a href="/providers/profile" style="color:antiquewhite">here</a> or in My Profile tab.</p>
                                 </div>
                             </div>
                         </div>
                     </section>
                 </main>
-                <#else>
+            <#else>
                     <main>
                         <section class="section">
                             <div class="container">
@@ -262,7 +259,7 @@
                                                         <td>${appt.serviceName()}</td>
                                                         <td>${appt.formattedDate()}</td>
                                                         <td>${(appt.cancelledBy()!)?lower_case?cap_first}</td>
-                                                        <td>${appt.statusReason()}</td>
+                                                        <td>${(appt.statusReason())!''}</td>
                                                         <td><span
                                                                 class="provider-listing-status is-rejected">${appt.status()?lower_case?cap_first}</span>
                                                         </td>

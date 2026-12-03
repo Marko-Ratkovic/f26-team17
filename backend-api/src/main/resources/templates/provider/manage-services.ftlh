@@ -25,6 +25,18 @@
                             <a href="/providers/new-service" class="btn btn-appt-primary">Add a service</a>
                         </div>
                         <div class="profile-privacy-callout"><strong>Review rule:</strong> New listings and edited listing versions stay hidden until approved. A prior approved version is not silently changed by an unreviewed edit.</div>
+                        <#if success??>
+                            <div class="alert alert-dismissible fade show container mt-3 d-flex align-items-center justify-content-between" role="alert" style="color:#51cf66; background:rgba(81,207,102,0.12); border:1px solid #51cf66; border-radius:8px; padding:12px 16px; margin-bottom:16px;">
+                                <div>${success}</div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="padding-bottom: 16px;"></button>
+                            </div>
+                        </#if>
+                        <#if error??>
+                            <div class="alert alert-dismissible fade show container mt-3 d-flex align-items-center justify-content-between" role="alert" style="color:#ff8a8a; background:rgba(255,80,80,0.12); border:1px solid #ff8a8a; border-radius:8px; padding:12px 16px; margin-bottom:16px;">
+                                <div>${error}</div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="padding-bottom: 16px;"></button>
+                            </div>
+                        </#if>
                         <div class="row g-3 provider-service-grid">
                             <#list services as service>
                                 <div class="col-lg-6">
@@ -37,7 +49,7 @@
                                             <div class="card-body d-flex flex-column">
                                                 <div class="provider-service-title">
                                                     <div>
-                                                        <h2>${service.name()}</h2>
+                                                        <h2>${service.name()} <#if service.parentServiceId()??> (Edited version) </#if> </h2>
                                                         <span class="provider-listing-status is-<#if service.status()=="APPROVED">approved<#else>pending</#if>">${service.status()?lower_case?cap_first} · <#if service.isVisible()>visible<#else>hidden</#if></span>
                                                     </div><p>$${service.price()?c}</p>
                                                 </div>
@@ -78,7 +90,7 @@
                                                                 </div>
                                                             <#elseif service.status() == "ARCHIVED" && !service.isVisible()>
                                                                 <div class="mt-auto">
-                                                                    <form action="/providers/services/${service.id()}/archive" method="post">
+                                                                    <form action="/providers/services/${service.id()}/active" method="post">
                                                                         <button class="btn btn-outline-success" type="submit" style="border-radius: var(--border-radius)">Active service</button>
                                                                     </form>       
                                                                 </div>
@@ -95,5 +107,7 @@
         <footer><p class="mb-0">© 2026 GlowUp. All rights reserved. Connecting customers with beauty professionals.</p></footer>
     </div>
 </body>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 
 </html>

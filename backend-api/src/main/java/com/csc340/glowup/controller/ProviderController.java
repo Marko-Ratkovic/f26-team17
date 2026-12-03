@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URI;
 import java.util.List;
@@ -98,8 +99,9 @@ public class ProviderController {
     public ProviderServiceResponse updateService(
             @PathVariable  Long providerId,
             @PathVariable Long serviceId,
-            @Valid @RequestBody ProviderServiceRequest request){
-        return catalogService.update(providerId, serviceId, request);
+            @Valid @RequestBody ProviderServiceRequest request,
+            MultipartFile file){
+        return catalogService.update(providerId, serviceId, request,file);
     }
 
     @PatchMapping("/{providerId}/services/{serviceId}/archive")

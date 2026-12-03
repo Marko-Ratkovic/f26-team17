@@ -78,15 +78,19 @@ public class ServiceCatalogService {
             draft.setProvider(providerService.getProvider());
             draft.setParentService(providerService);
             apply(draft,request);
+            submitForReview(draft);
+            providerServiceRepository.save(draft);
             if(imageFile != null && !imageFile.isEmpty()){
                 saveImg(draft.getId(), imageFile);
             } else {
                 draft.setImagePath(providerService.getImagePath());
             }
-            submitForReview(draft);
-            return ProviderServiceResponse.from(providerServiceRepository.save(draft));
+            return ProviderServiceResponse.from(draft);
         }
         apply(providerService, request);
+        if(imageFile != null && !imageFile.isEmpty()){
+                saveImg(providerService.getId(), imageFile);
+        }
         submitForReview(providerService);
         return ProviderServiceResponse.from(providerServiceRepository.save(providerService));
     }

@@ -53,12 +53,12 @@
                             <div class="col-md-6 col-xl-3"><a class="provider-summary-card"
                                     href="/providers/manage-appointments#completed"><span>Completed appointments</span><strong>${completeAppt}</strong><small>Appointment history</small></a></div>
                             <#if reviewStat??>
-                                <#assign count = reviewStat.reviewCount()>
-                                <#assign avg = reviewStat.averageRating()>
+                                <#assign count = (reviewStat.reviewCount())!0>
+                                <#assign avg = (reviewStat.averageRating())!0>
                             </#if>
                             <div class="col-md-6 col-xl-3"><a class="provider-summary-card"
-                                    href="#recent-reviews"><span>Customer rating</span><strong>${avg!'0'} <small>/
-                                            5</small></strong><small>Across ${count!'0'} reviews</small></a></div>
+                                    href="#recent-reviews"><span>Customer rating</span><strong>${avg} <small>/
+                                            5</small></strong><small>Across ${count} reviews</small></a></div>
                         </div>
                     </div>
                 </section>
@@ -153,61 +153,62 @@
                         <#if reviewStat??>
                             <#if reviewStat.reviews()??>
                                 <#list reviewStat.reviews() as review>
-                                    <article class="provider-review-card">
-                                        <div class="provider-review-heading">
-                                            <div>
-                                                <h3>${review.customerName()}</h3>
-                                                <p>${review.serviceName()} · ${review.rating()}/5 ⭐ · Completed appointment</p>
-                                            </div><time>${review.reviewDate()}</time>
-                                        </div>
-                                        <blockquote>"${review.comment()}"</blockquote>
-                                        <details class="report-details">
-                                            <summary>Report review</summary>
-                                            <form method="post">
-                                                <label for="report-dash-bill-t-review-reason">Why are you reporting this
-                                                    review?</label>
-                                                <select id="report-dash-bill-t-review-reason" name="reason" required>
-                                                    <option value="" selected disabled>Choose a reason</option>
-                                                    <option value="HARASSMENT">Harassment</option>
-                                                    <option value="THREATS">Threats</option>
-                                                    <option value="HATE_OR_EXPLICIT">Hate or explicit content</option>
-                                                    <option value="PERSONAL_INFORMATION">Personal information</option>
-                                                    <option value="SPAM">Spam</option>
-                                                    <option value="OFF_TOPIC">Off-topic content</option>
-                                                    <option value="OTHER">Other</option>
-                                                </select>
-                                                <label for="report-dash-bill-t-review-details">Details <span
-                                                        class="report-optional">(required for Other)</span></label>
-                                                <textarea id="report-dash-bill-t-review-details" name="details" rows="2"
-                                                    maxlength="500" placeholder="What breaks the community guidelines?"></textarea>
-                                                <p class="report-note">Low ratings and honest criticism are not violations. The
-                                                    review stays visible while an admin checks it, and the author is not told who
-                                                    reported it.</p>
-                                                <button type="submit" class="btn btn-appt-primary btn-sm" disabled>Submit
-                                                    report</button>
-                                            </form>
-                                        </details>
-                                        <#if review.reply()??>
-                                            <div class="provider-review-heading mt-2">
-                                                <h3>Your public reply</h3>
-                                                <time>${review.repliedAt()}</time>
+                                    <#if review.status?? && review.status() == "VISIBLE">
+                                        <article class="provider-review-card">
+                                            <div class="provider-review-heading">
+                                                <div>
+                                                    <h3>${review.customerName()}</h3>
+                                                    <p>${review.serviceName()} · ${review.rating()}/5 ⭐ · Completed appointment</p>
+                                                </div><time>${review.reviewDate()}</time>
                                             </div>
-                                            <textarea id="reply-bill" name="reply" rows="3" maxlength="1000" readonly>${review.reply()}</textarea>
-                                            <#else>
-                                            <details class="provider-reply-details">
-                                                <summary>Reply to this review</summary>
-                                                <form method="post" action="/providers/reviews/${review.id()}/reply">
-                                                    <label for="reply-bill">Your public reply</label>
-                                                    <textarea id="reply-bill" name="reply" rows="3" maxlength="1000" required
-                                                        placeholder="Write a respectful reply about the service."></textarea>
-                                                    <p class="profile-helper">Replies are public. You can reply once and cannot edit it
-                                                        later. Do not include private customer details.</p>
-                                                    <button type="submit" class="btn btn-appt-primary">Submit reply</button>
+                                            <blockquote>"${review.comment()}"</blockquote>
+                                            <details class="report-details">
+                                                <summary>Report review</summary>
+                                                <form method="post">
+                                                    <label for="report-dash-bill-t-review-reason">Why are you reporting this
+                                                        review?</label>
+                                                    <select id="report-dash-bill-t-review-reason" name="reason" required>
+                                                        <option value="" selected disabled>Choose a reason</option>
+                                                        <option value="HARASSMENT">Harassment</option>
+                                                        <option value="THREATS">Threats</option>
+                                                        <option value="HATE_OR_EXPLICIT">Hate or explicit content</option>
+                                                        <option value="PERSONAL_INFORMATION">Personal information</option>
+                                                        <option value="SPAM">Spam</option>
+                                                        <option value="OFF_TOPIC">Off-topic content</option>
+                                                        <option value="OTHER">Other</option>
+                                                    </select>
+                                                    <label for="report-dash-bill-t-review-details">Details <span
+                                                            class="report-optional">(required for Other)</span></label>
+                                                    <textarea id="report-dash-bill-t-review-details" name="details" rows="2"
+                                                        maxlength="500" placeholder="What breaks the community guidelines?"></textarea>
+                                                    <p class="report-note">Low ratings and honest criticism are not violations. The
+                                                        review stays visible while an admin checks it, and the author is not told who
+                                                        reported it.</p>
+                                                    <button type="submit" class="btn btn-appt-primary btn-sm" disabled>Submit
+                                                        report</button>
                                                 </form>
                                             </details>
-                                        </#if>
-                                        
-                                    </article>
+                                            <#if review.reply()??>
+                                                <div class="provider-review-heading mt-2">
+                                                    <h3>Your public reply</h3>
+                                                    <time>${review.repliedAt()}</time>
+                                                </div>
+                                                <textarea id="reply-bill" name="reply" rows="3" maxlength="1000" readonly>${review.reply()}</textarea>
+                                                <#else>
+                                                <details class="provider-reply-details">
+                                                    <summary>Reply to this review</summary>
+                                                    <form method="post" action="/providers/reviews/${review.id()}/reply">
+                                                        <label for="reply-bill">Your public reply</label>
+                                                        <textarea id="reply-bill" name="reply" rows="3" maxlength="1000" required
+                                                            placeholder="Write a respectful reply about the service."></textarea>
+                                                        <p class="profile-helper">Replies are public. You can reply once and cannot edit it
+                                                            later. Do not include private customer details.</p>
+                                                        <button type="submit" class="btn btn-appt-primary">Submit reply</button>
+                                                    </form>
+                                                </details>
+                                            </#if>
+                                        </article>
+                                    </#if>
                                 </#list>
                             </#if>
                         </#if>

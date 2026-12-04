@@ -1,32 +1,38 @@
 package com.csc340.glowup.mvc;
 
 import com.csc340.glowup.dto.*;
+import com.csc340.glowup.entity.Appointment;
 import com.csc340.glowup.enums.*;
-import com.csc340.glowup.service.AppointmentService;
+import com.csc340.glowup.service.*;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-// The customer's appointment page controller: the history list and canceling appointments
+// The customer's appointment page controller: the history list, canceling appointments, and asking for a new time
 @Controller
 public class CustomerAppointmentUiController {
 
     private final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy 'at' h:mm a",
             Locale.US);
     private final AppointmentService appointmentService;
+    private final ProviderScheduleService providerScheduleService;
 
-    public CustomerAppointmentUiController(AppointmentService appointmentService) {
+    public CustomerAppointmentUiController(AppointmentService appointmentService, ProviderScheduleService providerScheduleService) {
         this.appointmentService = appointmentService;
+        this.providerScheduleService = providerScheduleService;
     }
 
     @GetMapping("/customers/appointments")
     public String appointments(HttpSession session, Model model) {
         Long customerId = UiSession.requireId(session, "customer");
+        List<AppointmentResponse> all = appointmentService.listForCustomer(customerId);
+        Set<Long> withPendingNewTime = idsWithPendingNewTime(all);
 
         List<AppointmentResponse> upcoming = new ArrayList<>();
         List<AppointmentResponse> completed = new ArrayList<>();
@@ -46,9 +52,9 @@ public class CustomerAppointmentUiController {
         completed.sort(Comparator.comparing(AppointmentResponse::startAt).reversed());
         closed.sort(Comparator.comparing(AppointmentResponse::startAt).reversed());
 
-        model.addAttribute("upcoming", rows(upcoming));
-        model.addAttribute("completed", rows(completed));
-        model.addAttribute("closed", rows(closed));
+        model.addAttribute("upcoming", rows(upcoming, withPendingNewTime));
+        model.addAttribute("completed", rows(completed, withPendingNewTime));
+        model.addAttribute("closed", rows(closed, withPendingNewTime));
         return "customer/my-appointments";
     }
 
@@ -64,9 +70,37 @@ public class CustomerAppointmentUiController {
         return "redirect:/customers/appointments";
     }
 
-    // helper methods
+    @GetMapping("/customers/appointments/{appointmentId}/reschedule")
+    public String reschedulePage(@PathVariable Long appointmentId, HttpSession session, Model model) {
+        Long customerId = UiSession.requireId(session, "customer");
+        addRescheduleForm(model, customerId, appointmentId, "", "");
+        return "customer/reschedule-appointment";
+    }
 
-    private List<Map<String, Object>> rows(List<AppointmentResponse> appointments) {
+    // This only asks for a new time. The original stays confirmed until the provider accepts.
+    @PostMapping("/customers/appointments/{appointmentId}/reschedule")
+    public String reschedule(@PathVariable Long appointmentId,
+            @RequestParam(required = false) String date,
+            @RequestParam(required = false) String startTime,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirect) {
+        Long customerId = UiSession.requireId(session, "customer");
+        try {
+            RescheduleRequest request = new RescheduleRequest(BookingFormSupport.parseStart(date, startTime));
+            appointmentService.requestReschedule(customerId, appointmentId, request);
+            redirect.addFlashAttribute("success",
+                    "Your new time was sent to the provider. Your original appointment stays confirmed until they accept it.");
+            return "redirect:/customers/appointments";        
+        } catch (BadRequestException | ConflictException e) {
+            model.addAttribute("error", e.getMessage());
+            addRescheduleForm(model, customerId, appointmentId, date, startTime);
+            return "customer/reschedule-appointment";
+        }
+    }
+
+    // helper methods
+    private List<Map<String, Object>> rows(List<AppointmentResponse> appointments, Set<Long> withPendingNewTime) {
         List<Map<String, Object>> rows = new ArrayList<>();
         for (AppointmentResponse appointment : appointments) {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -78,7 +112,9 @@ public class CustomerAppointmentUiController {
             row.put("status", statusLabel(appointment));
             row.put("requested", appointment.status() == AppointmentStatus.REQUESTED && !appointment.expired());
             row.put("note", note(appointment));
-            row.put("canCancel", isUpcoming(appointment));
+            row.put("canCancel", isUpcoming(appointment) && !appointment.completed());
+            row.put("canReschedule", appointment.status() == AppointmentStatus.CONFIRMED
+                    && !appointment.completed() && !withPendingNewTime.contains(appointment.id()));
             row.put("cancelText", appointment.status() == AppointmentStatus.REQUESTED ? "Cancel request"
                     : "Cancel confirmed appointment");
             rows.add(row);
@@ -136,5 +172,39 @@ public class CustomerAppointmentUiController {
             return "Reason: " + appointment.statusReason();
         }
         return null;
+    }
+
+    private void addRescheduleForm(Model model, Long customerId, Long appointmentId, String date, String startTime) {
+        List<AppointmentResponse> all = appointmentService.listForCustomer(customerId);
+        AppointmentResponse appointment = all.stream()
+                .filter(candidate -> candidate.id().equals(appointmentId))
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("Appointment not found."));
+        
+        boolean pending = idsWithPendingNewTime(all).contains(appointmentId);
+        boolean canReschedule = appointment.status() == AppointmentStatus.CONFIRMED && !appointment.completed() && !pending;
+
+        model.addAttribute("appointmentId", appointmentId);
+        model.addAttribute("title", appointment.serviceName() + " with " + appointment.providerName());
+        model.addAttribute("currentTime", appointment.startAt().format(dateFormatter));
+        model.addAttribute("minutes", appointment.durationMin());
+        model.addAttribute("pending", pending);
+        model.addAttribute("canReschedule", canReschedule);
+        model.addAttribute("hours", BookingFormSupport.openingHours(providerScheduleService, appointment.providerId()));
+        model.addAttribute("formDate", date == null ? "" : date);
+        model.addAttribute("formTime", startTime == null ? "" : startTime);
+        model.addAttribute("minDate", LocalDate.now(Appointment.TIME_ZONE).toString());
+    }
+
+    // ids of appointments that already have a waiting request for a new time.
+    private Set<Long> idsWithPendingNewTime(List<AppointmentResponse> appointments) {
+        Set<Long> ids = new HashSet<>();
+        for (AppointmentResponse appointment : appointments) {
+            if (appointment.rescheduledFromId() != null
+                    && appointment.status() == AppointmentStatus.REQUESTED && !appointment.expired()) {
+                ids.add(appointment.rescheduledFromId());
+            }
+        }
+        return ids;
     }
 }

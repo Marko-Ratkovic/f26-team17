@@ -21,11 +21,16 @@
                 <#if a.note??>
                     <p class="profile-helper mt-3 mb-0">${a.note}</p>
                 </#if>
-                <#if a.canCancel>
+                <#if a.canCancel || a.canReschedule>
                     <div class="d-flex flex-wrap gap-2 mt-3">
-                        <form method="post" action="/customers/appointments/${a.id?c}/cancel" onsubmit="return confirm('Cancel this appointment?');">
-                            <button type="submit" class="btn btn-outline-danger">${a.cancelText}</button>
-                        </form>
+                        <#if a.canReschedule>
+                            <a href="/customers/appointments/${a.id?c}/reschedule" class="btn btn-appt-secondary">Request a new time</a>
+                        </#if>
+                        <#if a.canCancel>
+                            <form method="post" action="/customers/appointments/${a.id?c}/cancel" onsubmit="return confirm('Cancel this appointment?');">
+                                <button type="submit" class="btn btn-outline-danger">${a.cancelText}</button>
+                            </form>
+                        </#if>
                     </div>
                 </#if>
             </div>

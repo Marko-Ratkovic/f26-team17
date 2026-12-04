@@ -14,10 +14,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -320,8 +316,7 @@ public class CustomerUiController {
         return "customer/book-appointment";
     }
 
-    // The request only asks the provider; nothing is reserved until the provider
-    // confirms it.
+    // The request only asks the provider; nothing is reserved until the provider confirms it.
     @PostMapping("/customers/book/{providerId}")
     public String book(@PathVariable Long providerId,
             @RequestParam(required = false) Long serviceId,
@@ -335,7 +330,7 @@ public class CustomerUiController {
             if (serviceId == null) {
                 throw new BadRequestException("Please choose a service.");
             }
-            appointmentService.book(customerId, new BookAppointmentRequest(serviceId, parseStart(date, startTime)));
+            appointmentService.book(customerId, new BookAppointmentRequest(serviceId, BookingFormSupport.parseStart(date, startTime)));
             redirect.addFlashAttribute("success",
                     "Your request was sent. The provider will confirm or decline it, and nothing is reserved until they confirm.");
             return "redirect:/customers/appointments";
@@ -499,36 +494,10 @@ public class CustomerUiController {
     private void addBookingForm(Model model, Long providerId, Long serviceId, String date, String startTime) {
         BrowseProviderDto provider = customerService.bookingOptions(providerId);
         model.addAttribute("provider", provider);
-        model.addAttribute("hours", openingHours(providerId));
+        model.addAttribute("hours", BookingFormSupport.openingHours(providerScheduleService, providerId));
         model.addAttribute("selectedServiceId", serviceId != null ? serviceId : provider.services().get(0).id());
         model.addAttribute("formDate", orEmpty(date));
         model.addAttribute("formTime", orEmpty(startTime));
         model.addAttribute("minDate", LocalDate.now(Appointment.TIME_ZONE).toString());
     }
-
-    // one row per open day, for example Monday: 4:00 PM to 8:00 PM
-    private List<Map<String, String>> openingHours(Long providerId) {
-        DateTimeFormatter format = DateTimeFormatter.ofPattern("h:mm a", Locale.US);
-        List<Map<String, String>> rows = new ArrayList<>();
-        for (ProviderScheduleResponse hours : providerScheduleService.list(providerId, true)) {
-            String day = hours.weekday().name();
-            Map<String, String> row = new LinkedHashMap<>();
-            row.put("day", day.charAt(0) + day.substring(1).toLowerCase());
-            row.put("time", hours.openTime().format(format) + " to " + hours.closeTime().format(format));
-            rows.add(row);
-        }
-        return rows;
-    }
-
-    private LocalDateTime parseStart(String date, String startTime) {
-        if (isBlank(date) || isBlank(startTime)) {
-            throw new BadRequestException("Please choose a date and a start time.");
-        }
-        try {
-            return LocalDateTime.of(LocalDate.parse(date), LocalTime.parse(startTime));
-        } catch (DateTimeParseException e) {
-            throw new BadRequestException("Please choose a date and a start time.");
-        }
-    }
-
 }

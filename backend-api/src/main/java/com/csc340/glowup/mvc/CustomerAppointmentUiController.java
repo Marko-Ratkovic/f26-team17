@@ -11,8 +11,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 // The customer's appointment page controller: the history list, canceling appointments, and asking for a new time
 @Controller
@@ -22,10 +24,12 @@ public class CustomerAppointmentUiController {
             Locale.US);
     private final AppointmentService appointmentService;
     private final ProviderScheduleService providerScheduleService;
+    private final ReviewService reviewService;
 
-    public CustomerAppointmentUiController(AppointmentService appointmentService, ProviderScheduleService providerScheduleService) {
+    public CustomerAppointmentUiController(AppointmentService appointmentService, ProviderScheduleService providerScheduleService, ReviewService reviewService) {
         this.appointmentService = appointmentService;
         this.providerScheduleService = providerScheduleService;
+        this.reviewService = reviewService;
     }
 
     @GetMapping("/customers/appointments")
@@ -33,11 +37,13 @@ public class CustomerAppointmentUiController {
         Long customerId = UiSession.requireId(session, "customer");
         List<AppointmentResponse> all = appointmentService.listForCustomer(customerId);
         Set<Long> withPendingNewTime = idsWithPendingNewTime(all);
+        Map<Long, ReviewResponse> reviews = reviewService.listForCustomer(customerId).stream()
+                .collect(Collectors.toMap(ReviewResponse::appointmentId, review -> review, (first, second) -> first));
 
         List<AppointmentResponse> upcoming = new ArrayList<>();
         List<AppointmentResponse> completed = new ArrayList<>();
         List<AppointmentResponse> closed = new ArrayList<>();
-        for (AppointmentResponse appointment : appointmentService.listForCustomer(customerId)) {
+        for (AppointmentResponse appointment : all) {
             if (appointment.completed()) {
                 completed.add(appointment);
             } else if (isUpcoming(appointment)) {
@@ -52,9 +58,9 @@ public class CustomerAppointmentUiController {
         completed.sort(Comparator.comparing(AppointmentResponse::startAt).reversed());
         closed.sort(Comparator.comparing(AppointmentResponse::startAt).reversed());
 
-        model.addAttribute("upcoming", rows(upcoming, withPendingNewTime));
-        model.addAttribute("completed", rows(completed, withPendingNewTime));
-        model.addAttribute("closed", rows(closed, withPendingNewTime));
+        model.addAttribute("upcoming", rows(upcoming, withPendingNewTime, reviews));
+        model.addAttribute("completed", rows(completed, withPendingNewTime, reviews));
+        model.addAttribute("closed", rows(closed, withPendingNewTime, reviews));
         return "customer/my-appointments";
     }
 
@@ -100,7 +106,7 @@ public class CustomerAppointmentUiController {
     }
 
     // helper methods
-    private List<Map<String, Object>> rows(List<AppointmentResponse> appointments, Set<Long> withPendingNewTime) {
+    private List<Map<String, Object>> rows(List<AppointmentResponse> appointments, Set<Long> withPendingNewTime, Map<Long, ReviewResponse> reviews) {
         List<Map<String, Object>> rows = new ArrayList<>();
         for (AppointmentResponse appointment : appointments) {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -115,6 +121,9 @@ public class CustomerAppointmentUiController {
             row.put("canCancel", isUpcoming(appointment) && !appointment.completed());
             row.put("canReschedule", appointment.status() == AppointmentStatus.CONFIRMED
                     && !appointment.completed() && !withPendingNewTime.contains(appointment.id()));
+            boolean hasReview = reviews.containsKey(appointment.id());
+            row.put("hasReview", hasReview);
+            row.put("canReview", appointment.completed() && !hasReview && withinReviewWindow(appointment));
             row.put("cancelText", appointment.status() == AppointmentStatus.REQUESTED ? "Cancel request"
                     : "Cancel confirmed appointment");
             rows.add(row);
@@ -126,6 +135,13 @@ public class CustomerAppointmentUiController {
     private boolean isUpcoming(AppointmentResponse appointment) {
         return (appointment.status() == AppointmentStatus.REQUESTED && !appointment.expired())
                 || appointment.status() == AppointmentStatus.CONFIRMED;
+    }
+
+    // reviews can be written up to 30 days after the appointment ends (the same rule as ReviewService)
+    private boolean withinReviewWindow(AppointmentResponse appointment) {
+        LocalDateTime ends = appointment.startAt().plusMinutes(appointment.durationMin());
+        return LocalDateTime.now(Appointment.TIME_ZONE)
+                .isBefore(ends.plusDays(CustomerReviewUiController.REVIEW_WINDOW_DAYS));
     }
 
     private String statusLabel(AppointmentResponse appointment) {

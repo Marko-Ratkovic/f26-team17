@@ -50,11 +50,9 @@
                             <dl class="profile-data-grid">
                                 <#if provider?? && provider.accountStatus?? && provider.accountStatus().name() == "ACTIVE">
                                 <div><dt>Service categories</dt><dd>
-                                        <#if services??>
-                                            <#list services as service>
-                                                <#if service.status?? && service.status().name() == "APPROVED">
-                                                    ${service.category().toString()}<br>
-                                                </#if>
+                                        <#if categories??>
+                                            <#list categories as category>
+                                                ${category.toString()!''}<br>
                                             </#list>
                                         </#if>
                                     <small class="text-muted">(from your approved services)</small></dd></div>
@@ -126,9 +124,9 @@
                     <section class="card provider-settings-card" aria-labelledby="account-settings-heading">
                         <div class="profile-card-header"><h2 class="profile-card-title" id="account-settings-heading">Account settings</h2></div>
                         <div class="card-content profile-settings-links">
-                            <a href="security.html">Password &amp; sign-in security <span aria-hidden="true">→</span></a>
-                            <a href="close-account.html">Close account <span aria-hidden="true">→</span></a>
-                            <a href="../policies/privacy.html">Read the privacy policy <span aria-hidden="true">→</span></a>
+                            <a href="/providers/security">Password &amp; sign-in security <span aria-hidden="true">→</span></a>
+                            <a href="/providers/close-account">Close account <span aria-hidden="true">→</span></a>
+                            <a href="/privacy">Read the privacy policy <span aria-hidden="true">→</span></a>
                         </div>
                     </section>
                 </div>

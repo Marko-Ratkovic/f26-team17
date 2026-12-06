@@ -62,6 +62,7 @@ public class ProviderUiController {
         this.reviewService = reviewService;
     }
 
+    // Dashboard
     @GetMapping("/dashboard")
     public String dashboard(HttpSession session, Model model){
         Long providerId = UiSession.requireId(session,"provider");
@@ -72,6 +73,7 @@ public class ProviderUiController {
         return "/provider/dashboard";
     }
 
+    // Profile
     @GetMapping("/profile")
     public String profile(HttpSession session, Model model){
         Long providerId = UiSession.requireId(session,"provider" );
@@ -79,10 +81,12 @@ public class ProviderUiController {
         List<ProviderScheduleResponse> providerSchedules = providerScheduleService.listForProvider(providerId);
         model.addAttribute("provider",provider);
         model.addAttribute("services", catalogService.listServices(providerId));
+        model.addAttribute("categories", catalogService.getDistinctCategoriesForProvider(providerId));
         model.addAttribute("providerSchedules",providerSchedules);
         return "/provider/profile";
     }
 
+    // Provider profile picture
     @GetMapping("/{providerId}/image")
     public String getImg(HttpSession session){
         Long providerId = UiSession.requireId(session, "provider");
@@ -93,6 +97,7 @@ public class ProviderUiController {
         return "redirect:/images/provider-placeholder.svg";
     }
 
+    // Edit detail
     @GetMapping("/edit-details")
     public String editDetals(HttpSession session, Model model){
         Long providerId = UiSession.requireId(session,"provider" );
@@ -111,6 +116,8 @@ public class ProviderUiController {
         return "redirect:/providers/profile";
     }
 
+
+    // Manage working hour
     @GetMapping("/manage-availability")
     public String manageAvailability(HttpSession session, Model model){
         Long providerId = UiSession.requireId(session,"provider" );
@@ -127,6 +134,8 @@ public class ProviderUiController {
         return "redirect:/providers/profile#provider-availability";
     }
 
+
+    // Manage appointments
     @GetMapping("/manage-appointments")
     public String manageAppointments(HttpSession session, Model model){
         Long providerId = UiSession.requireId(session, "provider");
@@ -185,6 +194,8 @@ public class ProviderUiController {
         return "redirect:/providers/manage-appointments";
     }
 
+
+    // Manage services
     @GetMapping("/manage-services")
     public String manageServices(HttpSession session, Model model){
         Long providerId = UiSession.requireId(session,"provider" );
@@ -264,6 +275,7 @@ public class ProviderUiController {
         return "redirect:/providers/manage-services";
     }
 
+    // Review page
     @GetMapping("/reviews")
     public String listReviews(HttpSession session, Model model){
         Long providerId = UiSession.requireId(session,"provider" );
@@ -276,6 +288,22 @@ public class ProviderUiController {
         Long providerId = UiSession.requireId(session,"provider" );
         reviewService.reply(providerId, reviewId, request);
         return "redirect:/providers/dashboard#recent-reviews";
+    }
+
+    @GetMapping("/security")
+    public String security(HttpSession session, Model model){
+        Long providerId = UiSession.requireId(session,"provider" );
+        ProviderResponse provider = providerProfileService.getProfile(providerId);
+        model.addAttribute("provider",provider);
+        return "provider/security";
+    }
+
+    @GetMapping("/close-account")
+    public String closeAccount(HttpSession session, Model model){
+        Long providerId = UiSession.requireId(session,"provider" );
+        ProviderResponse provider = providerProfileService.getProfile(providerId);
+        model.addAttribute("provider",provider);
+        return "provider/close-account";
     }
 
     private void addDashboardData(Long providerId, Model model){

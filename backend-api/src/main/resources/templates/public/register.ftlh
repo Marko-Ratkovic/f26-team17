@@ -216,9 +216,9 @@
                                             may be reviewed under the community guidelines.</li>
                                     </ul>
                                     <p class="signup-policy-links">
-                                        <a href="policies/terms.html" target="_blank" rel="noopener">Read the full Terms
+                                        <a href="/terms" target="_blank" rel="noopener">Read the full Terms
                                             of Service</a>
-                                        <a href="policies/privacy.html" target="_blank" rel="noopener">Read the Privacy
+                                        <a href="/privacy" target="_blank" rel="noopener">Read the Privacy
                                             Policy</a>
                                     </p>
                                 </div>
@@ -228,8 +228,8 @@
                                 <input type="checkbox" id="terms" name="termsAccepted" value="true" required>
                                 <label for="terms">
                                     I have read and agree to the
-                                    <a href="policies/terms.html" target="_blank" rel="noopener">Terms of Service</a>
-                                    and <a href="policies/privacy.html" target="_blank" rel="noopener">Privacy
+                                    <a href="/terms" target="_blank" rel="noopener">Terms of Service</a>
+                                    and <a href="/privacy" target="_blank" rel="noopener">Privacy
                                         Policy</a>.
                                 </label>
                             </div>
@@ -243,13 +243,6 @@
                             Already have an account?
                             <a href="/login" class="login-link register-login-link">Log in</a>
                         </p>
-
-                        <div class="login-role-links">
-                            <span>View demo dashboard:</span>
-                            <a href="customer/dashboard.html">Customer demo</a>
-                            <a href="provider/dashboard.html">Provider demo</a>
-                            <a href="admin/dashboard.html">Admin demo</a>
-                        </div>
                     </div>
                 </div>
             </main>

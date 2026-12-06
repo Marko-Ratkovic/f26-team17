@@ -57,7 +57,7 @@
                                 <#assign avg = (reviewStat.averageRating())!0>
                             </#if>
                             <div class="col-md-6 col-xl-3"><a class="provider-summary-card"
-                                    href="#recent-reviews"><span>Customer rating</span><strong>${avg} <small>/
+                                    href="/providers/reviews"><span>Customer rating</span><strong>${avg} <small>/
                                             5</small></strong><small>Across ${count} reviews</small></a></div>
                         </div>
                     </div>
@@ -212,53 +212,6 @@
                                 </#list>
                             </#if>
                         </#if>
-                        <!-- <article class="provider-review-card">
-                            <div class="provider-review-heading">
-                                <div>
-                                    <h3>Bill T.</h3>
-                                    <p>Nail design · 5/5 ⭐ · Completed appointment</p>
-                                </div><time datetime="2026-10-06">Oct 6, 2026</time>
-                            </div>
-                            <blockquote>“It was an awesome experience. Michelle was kind and made sure I was
-                                comfortable.”</blockquote>
-                            <details class="report-details">
-                                <summary>Report review</summary>
-                                <form method="post">
-                                    <label for="report-dash-bill-t-review-reason">Why are you reporting this
-                                        review?</label>
-                                    <select id="report-dash-bill-t-review-reason" name="reason" required>
-                                        <option value="" selected disabled>Choose a reason</option>
-                                        <option value="HARASSMENT">Harassment</option>
-                                        <option value="THREATS">Threats</option>
-                                        <option value="HATE_OR_EXPLICIT">Hate or explicit content</option>
-                                        <option value="PERSONAL_INFORMATION">Personal information</option>
-                                        <option value="SPAM">Spam</option>
-                                        <option value="OFF_TOPIC">Off-topic content</option>
-                                        <option value="OTHER">Other</option>
-                                    </select>
-                                    <label for="report-dash-bill-t-review-details">Details <span
-                                            class="report-optional">(required for Other)</span></label>
-                                    <textarea id="report-dash-bill-t-review-details" name="details" rows="2"
-                                        maxlength="500" placeholder="What breaks the community guidelines?"></textarea>
-                                    <p class="report-note">Low ratings and honest criticism are not violations. The
-                                        review stays visible while an admin checks it, and the author is not told who
-                                        reported it.</p>
-                                    <button type="submit" class="btn btn-appt-primary btn-sm" disabled>Submit
-                                        report</button>
-                                </form>
-                            </details>
-                            <details class="provider-reply-details">
-                                <summary>Reply to this review</summary>
-                                <form method="post">
-                                    <label for="reply-bill">Your public reply</label>
-                                    <textarea id="reply-bill" name="reply" rows="3" maxlength="1000" required
-                                        placeholder="Write a respectful reply about the service."></textarea>
-                                    <p class="profile-helper">Replies are public. You can reply once and cannot edit it
-                                        later. Do not include private customer details.</p>
-                                    <button type="submit" class="btn btn-appt-primary" disabled>Submit reply</button>
-                                </form>
-                            </details>
-                        </article> -->
                     </div>
                 </section>
             </main>

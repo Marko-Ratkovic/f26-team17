@@ -101,6 +101,16 @@ public class AppController {
         return "redirect:/";
     }
 
+    @GetMapping("/privacy")
+    public String privacy() {
+        return "public/policies/privacy";
+    }
+
+    @GetMapping("/terms")
+    public String terms() {
+        return "public/policies/terms";
+    }
+
     private void setSession(HttpSession session, Long id, String role, String name) {
         session.setAttribute("userId", id);
         session.setAttribute("userRole", role);

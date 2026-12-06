@@ -107,11 +107,13 @@
                                         <p class="provider-experience">${p.yearsOfExperience()} years of experience</p>
                                     </#if>
                                     <p class="provider-rating">
-                                        <#if (p.averageRating())??>
-                                            &#9733; ${p.averageRating()?string("0.0")} &middot; ${p.reviewCount()} review<#if p.reviewCount() != 1>s</#if>
-                                        <#else>
-                                            No reviews yet
-                                        </#if>
+                                        <a href="/customers/providers/${p.providerId()?c}/reviews" class="provider-rating-link">
+                                            <#if (p.averageRating())??>
+                                                &#9733; ${p.averageRating()?string("0.0")} &middot; ${p.reviewCount()} review<#if p.reviewCount() != 1>s</#if>
+                                            <#else>
+                                                No reviews yet
+                                            </#if>
+                                        </a>
                                     </p>
                                     <ul class="provider-services">
                                         <#list p.services() as service>

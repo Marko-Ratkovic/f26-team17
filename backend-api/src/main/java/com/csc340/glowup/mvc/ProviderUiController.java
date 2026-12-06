@@ -151,6 +151,9 @@ public class ProviderUiController {
         SafetyNotesDto notes = appointment.customerSafetyNotes();
         model.addAttribute("appointment", appointment);
         model.addAttribute("safetyNote", notes);
+        if(appointment.rescheduledFromId()!=null){
+            model.addAttribute("orginalAppt", appointmentService.getDetail(providerId, appointment.rescheduledFromId()));
+        }
         return "/provider/appointment-details";
     }
 

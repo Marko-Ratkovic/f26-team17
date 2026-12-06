@@ -15,6 +15,7 @@ public record AppointmentDetailResponse(
         AppointmentStatus status,
         String startAt,
         BigDecimal price,
+        Long rescheduledFromId,
         String customerEmail,
         String customerPhoneNumber,
         SafetyNotesDto customerSafetyNotes) {
@@ -25,6 +26,7 @@ public record AppointmentDetailResponse(
         return new AppointmentDetailResponse(appointment.getId(), appointment.getCustomer().getName(),
                 appointment.getService().getName(), appointment.getBookedDurationMin(),
                 appointment.getStatus(), formattedDate(appointment.getStartsAt()), appointment.getBookedPrice(),
+                appointment.getRescheduledFrom() == null ? null : appointment.getRescheduledFrom().getId(),
                 booked ? appointment.getCustomer().getUserAccount().getEmail() : null,
                 booked ? appointment.getCustomer().getUserAccount().getPhoneNumber() : null,
                 booked ? SafetyNotesDto.from(appointment.getCustomer().getSafetyNotes()) : null);

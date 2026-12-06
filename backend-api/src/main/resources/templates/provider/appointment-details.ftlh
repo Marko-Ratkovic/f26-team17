@@ -18,6 +18,9 @@
                                 <div><dt>Date &amp; time</dt><dd>${appointment.startAt()}</dd></div>
                                 <div><dt>Duration</dt><dd>${appointment.durationMin()?c} minutes</dd></div>
                                 <div><dt>Price</dt><dd>$${appointment.price()?c}</dd></div>
+                                <#if orginalAppt??>
+                                    <div><dt>Original date &amp; time</dt><dd>${orginalAppt.startAt()}</dd></div>
+                                </#if>
                             </dl>
                         </div>
                     </section>

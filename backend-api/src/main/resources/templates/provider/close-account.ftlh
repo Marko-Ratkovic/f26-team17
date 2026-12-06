@@ -15,7 +15,6 @@
                     <div class="card profile-card">
                         <div class="profile-card-header"><h2 class="profile-card-title">What happens when you close your account</h2></div>
                         <div class="card-content">
-                            <p class="profile-prototype-note" role="note">Prototype preview: no account is closed.</p>
                             <ul>
                                 <li>You are logged out right away and your profile and services are hidden from customers.</li>
                                 <li>Your upcoming appointments are cancelled, and the other person is emailed.</li>
@@ -32,8 +31,8 @@
                                     I understand my upcoming appointments will be cancelled and my account will be permanently anonymized after 14 days.
                                 </label>
                                 <div class="d-flex flex-wrap gap-2 mt-3">
-                                    <button type="submit" class="btn settings-btn settings-btn-danger settings-btn-sm" disabled>Close my account</button>
-                                    <a href="profile.html" class="btn btn-appt-secondary">Cancel</a>
+                                    <button type="submit" class="btn settings-btn settings-btn-danger settings-btn-sm" style="border-radius: 12px">Close my account</button>
+                                    <a href="/providers/profile" class="btn btn-appt-secondary">Cancel</a>
                                 </div>
                             </form>
                         </div>

@@ -9,6 +9,7 @@ import com.csc340.glowup.repository.UserAccountRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.csc340.glowup.dto.ChangePasswordRequest;
 import com.csc340.glowup.dto.ProviderRegistrationRequest;
 import com.csc340.glowup.dto.ProviderResponse;
 import com.csc340.glowup.dto.ProviderUpdateRequest;
@@ -80,6 +81,18 @@ public class ProviderProfileService {
         Provider saved = providerRepository.save(provider);
         providerScheduleService.createWeek(saved, request.availableDays(), request.openTime(), request.closeTime());
         return ProviderResponse.from(saved);
+    }
+
+    @Transactional
+    public void changePassword(Long providerId, ChangePasswordRequest request) {
+        UserAccount account = findProvider(providerId).getUserAccount();
+        if (!passwordEncoder.matches(request.currentPassword(), account.getPassword())) {
+            throw new BadRequestException("Current password is incorrect");
+        }
+        if (passwordEncoder.matches(request.newPassword(), account.getPassword())) {
+            throw new BadRequestException("New password must be different from the current password");
+        }
+        account.setPassword(passwordEncoder.encode(request.newPassword()));
     }
 
     @Transactional(readOnly = true)

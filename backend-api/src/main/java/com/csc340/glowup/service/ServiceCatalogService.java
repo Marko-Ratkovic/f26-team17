@@ -5,6 +5,7 @@ import com.csc340.glowup.dto.ProviderServiceResponse;
 import com.csc340.glowup.entity.Provider;
 import com.csc340.glowup.entity.ProviderService;
 import com.csc340.glowup.enums.AccountStatus;
+import com.csc340.glowup.enums.ServiceCategory;
 import com.csc340.glowup.enums.ServiceStatus;
 import com.csc340.glowup.repository.ProviderRepository;
 import com.csc340.glowup.repository.ProviderServiceRepository;
@@ -19,6 +20,8 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -175,6 +178,12 @@ public class ServiceCatalogService {
     }
 
     
+    public Set<ServiceCategory> getDistinctCategoriesForProvider(Long providerId){
+        ensureProviderExists(providerId);
+        return providerServiceRepository.findPublic(null, providerId)
+                .stream().map(ProviderService::getCategory).collect(Collectors.toCollection(() -> EnumSet.noneOf(ServiceCategory.class)));
+    }
+
     private void ensureProviderExists(Long providerId){
         if(!providerRepository.existsById(providerId))
             throw new NotFoundException("Provider "+providerId+" was not found.");

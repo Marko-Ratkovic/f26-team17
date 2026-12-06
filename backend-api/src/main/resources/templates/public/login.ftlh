@@ -81,13 +81,6 @@
                         New to Glow Up?
                         <a href="/register" class="login-link create-account">Create an account</a>
                     </p>
-
-                    <div class="login-role-links">
-                        <span>View demo dashboard:</span>
-                        <a href="customer/dashboard.html">Customer demo</a>
-                        <a href="/providers">Provider demo</a>
-                        <a href="admin/dashboard.html">Admin demo</a>
-                    </div>
                 </div>
             </div>
         </main>

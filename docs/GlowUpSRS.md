@@ -149,7 +149,7 @@
   Scenario: Stop offering a service
     When I archive a published service
     Then service will no longer appear on my public profile and customers can't see or book that service
-    And unanswered requests for it are declined, while confirmed appointments stay as booked
+    And unanswered request for it is deleted, while confirmed appointments stay as booked
   ```
 
 - **US-7 — Manage appointments** \

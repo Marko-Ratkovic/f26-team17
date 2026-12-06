@@ -147,8 +147,8 @@
     And customers keep seeing the approved version until the changes are approved
 
   Scenario: Stop offering a service
-    When I archive a service, or withdraw one still waiting for review
-    Then customers no longer see it and it can no longer be edited
+    When I archive a published service
+    Then service will no longer appear on my public profile and customers can't see or book that service
     And unanswered requests for it are declined, while confirmed appointments stay as booked
   ```
 

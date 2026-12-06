@@ -100,10 +100,18 @@
                                                             <td>${appt.formattedDate()}</td>
                                                             <td>${appt.durationMin()?c} min</td>
                                                             <td>$${appt.price()?c}</td>
-                                                            <td><span class="provider-listing-status is-pending">Pending</span>
+                                                            <td>
+                                                                <#if appt.rescheduledFromId??>
+                                                                    <span class="provider-listing-status is-pending">Rescheduled</span>
+                                                                    <#else>
+                                                                    <span class="provider-listing-status is-pending">Pending</span>
+                                                                </#if>
                                                             </td>
                                                             <td>
                                                                 <div class="appt-actions d-flex">
+                                                                    <#if appt.rescheduledFromId??>
+                                                                        <a href="/providers/appointment/${appt.rescheduledFromId()?c}/details" class="btn btn-sm btn-outline-secondary">View original appointment</a>
+                                                                    </#if>
                                                                     <form method="post" action="/providers/appointment/${appt.id()?c}/confirm">
                                                                         <button class="btn btn-sm btn-success" type="submit">Confirm</button>
                                                                     </form>
@@ -118,6 +126,7 @@
                                                                             <a class="btn btn-sm btn-outline-secondary" id="cancelDecline">Cancel</a>
                                                                         </form>
                                                                     </details>
+                                                                    
                                                                 </div>
                                                             </td>
                                                         </tr>

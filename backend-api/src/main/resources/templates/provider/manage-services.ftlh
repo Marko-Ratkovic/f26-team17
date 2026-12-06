@@ -55,7 +55,7 @@
                                                 </div>
                                                     <p>${service.description()}</p>
                                                         <#if service.status() == "CHANGES_REQUESTED" && !service.isVisible()>
-                                                            <div class="provider-review-reason"><strong>Admin feedback</strong><p>${service.reviewNote()}</p></div>
+                                                            <div class="provider-review-reason"><strong>Admin feedback</strong><p>${service.reviewNote()!''}</p></div>
                                                         </#if>
                                                         <dl class="provider-service-meta">
                                                             <div>
@@ -71,12 +71,13 @@
                                                             </#if>
                                                         </dl>
                                                         <#if service.status() == "APPROVED" && service.isVisible()>
+                                                            <#assign confirmMsg = "Archiving this service will hide it from your public profile and permanently delete its pending edit waiting for admin review. Continue?">
                                                             <div class="d-flex flex-wrap gap-2 mt-auto align-items-center">
                                                                 <form action="/providers/edit-service/${service.id()}">
                                                                     <button class="btn btn-appt-primary" type="submit"> Edit listing</button>
                                                                 </form>
                                                                 <form action="/providers/services/${service.id()}/archive" method="post">
-                                                                    <button class="btn btn-appt-cancel" type="submit" style="border-radius: var(--border-radius)">Archive</button>
+                                                                    <button class="btn btn-appt-cancel" type="submit" onclick="return confirm('${confirmMsg?js_string}');" style="border-radius: var(--border-radius)">Archive</button>
                                                                 </form>
                                                             </div>
                                                             <#elseif service.status() == "PENDING" && !service.isVisible()>    
@@ -86,7 +87,7 @@
                                                                 
                                                             <#elseif service.status() == "CHANGES_REQUESTED" && !service.isVisible()>
                                                                 <div class="mt-auto">
-                                                                    <a href="edit-service.html" class="btn btn-appt-primary">Revise and resubmit</a>
+                                                                    <a href="/providers/edit-service/${service.id()}" class="btn btn-appt-primary">Revise and resubmit</a>
                                                                 </div>
                                                             <#elseif service.status() == "ARCHIVED" && !service.isVisible()>
                                                                 <div class="mt-auto">

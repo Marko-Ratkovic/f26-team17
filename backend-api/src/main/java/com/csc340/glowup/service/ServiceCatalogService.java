@@ -132,6 +132,10 @@ public class ServiceCatalogService {
     void archive(ProviderService providerService){
         providerService.setStatus(ServiceStatus.ARCHIVED);
         providerService.setIsVisible(false);
+        for(ProviderService draft : providerServiceRepository.findAllByParentServiceIdAndStatusIn(
+                providerService.getId(), EnumSet.of(ServiceStatus.PENDING))){
+            providerServiceRepository.delete(draft);
+        }
         providerServiceRepository.save(providerService);
         appointmentService.declineRequestsForArchivedService(providerService.getId());
     }

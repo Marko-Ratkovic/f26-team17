@@ -32,6 +32,23 @@ public class CustomerAppointmentUiController {
         this.reviewService = reviewService;
     }
 
+    @GetMapping("/customers/dashboard")
+    public String dashboard(HttpSession session, Model model) {
+        Long customerId = UiSession.requireId(session, "customer");
+        List<AppointmentResponse> all = appointmentService.listForCustomer(customerId);
+        List<AppointmentResponse> upcoming = all.stream()
+            .filter(appointment -> !appointment.completed() && isUpcoming(appointment))
+            .sorted(Comparator.comparing(AppointmentResponse::startAt))
+            .toList();
+        
+        model.addAttribute("firstName", firstName(session));
+        model.addAttribute("providerCount", all.stream().map(AppointmentResponse::providerId).distinct().count());
+        model.addAttribute("completedCount", all.stream().filter(AppointmentResponse::completed).count());
+        model.addAttribute("upcomingCount", upcoming.size());
+        model.addAttribute("nextAppointments", rows(upcoming.stream().limit(3).toList(), Set.of(), Map.of()));
+        return "customer/dashboard"; 
+    }
+
     @GetMapping("/customers/appointments")
     public String appointments(HttpSession session, Model model) {
         Long customerId = UiSession.requireId(session, "customer");
@@ -106,6 +123,13 @@ public class CustomerAppointmentUiController {
     }
 
     // helper methods
+    
+    // the first name stored in the session, used for the greeting
+    private String firstName(HttpSession session) {
+        Object name = session.getAttribute("userName");
+        return name == null ? "" : name.toString().trim().split("\\s+")[0];
+    }
+
     private List<Map<String, Object>> rows(List<AppointmentResponse> appointments, Set<Long> withPendingNewTime, Map<Long, ReviewResponse> reviews) {
         List<Map<String, Object>> rows = new ArrayList<>();
         for (AppointmentResponse appointment : appointments) {

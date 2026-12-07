@@ -70,7 +70,7 @@ public class AppController {
             }
             CustomerResponse customer = customerService.authenticate(email, password);
             setSession(session, customer.id(), "customer", customer.name());
-            return "redirect:/customers/profile";
+            return "redirect:/customers/dashboard";
         } catch (BadRequestException e){
             model.addAttribute("error", e.getMessage());
             return "public/login";

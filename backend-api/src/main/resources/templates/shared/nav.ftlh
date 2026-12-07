@@ -19,7 +19,7 @@
                 </li>
                 <#elseif userRole?? && userRole=="customer">
                 <li class="nav-item">
-                    <a href="#" class="nav-link under-scored">Dashboard</a>
+                    <a href="/customers/dashboard" class="nav-link under-scored">Dashboard</a>
                 </li>
                 <li class="nav-item">
                     <a href="/customers/browse-services" class="nav-link under-scored">Browse Services &amp; Providers</a>

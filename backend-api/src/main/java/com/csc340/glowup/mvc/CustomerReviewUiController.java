@@ -6,8 +6,6 @@ import com.csc340.glowup.service.*;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
-
-import org.apache.coyote.BadRequestException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -73,7 +71,7 @@ public class CustomerReviewUiController {
             }
 
             if (existing == null) {
-                reviewService.edit(customerId, appointmentId, request);
+                reviewService.create(customerId, appointmentId, request);
                 redirect.addFlashAttribute("success", "Your review was published.");
             } else {
                 reviewService.edit(customerId, existing.id(), request);
@@ -94,11 +92,11 @@ public class CustomerReviewUiController {
     // helper methods
 
     // the review this customer already wrote for the appointment, or null
-    private ReviewResponse findReview(Long customerId, Long AppointmentId) {
+    private ReviewResponse findReview(Long customerId, Long appointmentId) {
         return reviewService.listForCustomer(customerId).stream()
-                .filter(candidate -> candidate.id().equals(AppointmentId))
+                .filter(candidate -> candidate.appointmentId().equals(appointmentId))
                 .findFirst()
-                .orElseThrow(null);
+                .orElse(null);
     }
 
     private void addReviewForm(Model model, Long customerId, Long appointmentId,

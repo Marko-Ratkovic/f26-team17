@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 // Shows shared/error.ftlh for errors thrown by the page controllers.
 @ControllerAdvice(assignableTypes = {AppController.class, CustomerUiController.class, CustomerAppointmentUiController.class, CustomerReviewUiController.class, 
-    CustomerProviderReviewsUiController.class, ProviderUiController.class})
+    CustomerProviderReviewsUiController.class, CustomerAccountUiController.class, ProviderUiController.class})
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class UiExceptionHandler {
     

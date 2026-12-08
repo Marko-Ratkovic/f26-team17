@@ -85,7 +85,7 @@
                         <div class="profile-card-header"><h2 class="profile-card-title" id="account-heading">Account &amp; privacy</h2></div>
                         <div class="card-content profile-settings-links">
                             <a href="/customers/security">Password &amp; sign-in security <span aria-hidden="true">&rarr;</span></a>
-                            <a href="#">Close account <span aria-hidden="true">&rarr;</span></a>
+                            <a href="/customers/close-account">Close account <span aria-hidden="true">&rarr;</span></a>
                         </div>
                     </section>
                 </div>

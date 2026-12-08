@@ -110,7 +110,7 @@
                                     <li><strong>Manage and review.</strong> Keep track of your appointment and share
                                         feedback after it’s completed.</li>
                                 </ol>
-                                <a href="register.html" class="landing-text-link">Go to sign up <span
+                                <a href="/register" class="landing-text-link">Go to sign up <span
                                         aria-hidden="true">→</span></a>
                                 <p class="landing-signup-note">Choose Customer as your account type.</p>
                             </article>
@@ -124,7 +124,7 @@
                                     <li><strong>Manage your services.</strong> Approved listings become visible to
                                         customers so you can manage appointments.</li>
                                 </ol>
-                                <a href="register.html" class="landing-text-link">Go to sign up <span
+                                <a href="/register" class="landing-text-link">Go to sign up <span
                                         aria-hidden="true">→</span></a>
                                 <p class="landing-signup-note">Choose Provider as your account type.</p>
                             </article>
@@ -137,7 +137,7 @@
                     <div class="container">
                         <h2 class="display-5 fw-bold">Ready to Glow Up?</h2>
                         <p class="text">Join our community of beauty professionals and customers today!</p>
-                        <a href="register.html" class="btn btn-outline-neutral btn-lg fw-bold">Get Started</a>
+                        <a href="/register" class="btn btn-outline-neutral btn-lg fw-bold">Get Started</a>
                     </div>
                 </section>
             </main>

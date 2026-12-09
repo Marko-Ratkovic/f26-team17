@@ -19,6 +19,7 @@ import com.csc340.glowup.dto.ProviderUpdateScheduleRequest;
 import com.csc340.glowup.dto.ReplyRequest;
 import com.csc340.glowup.dto.ReportRequest;
 import com.csc340.glowup.dto.AppointmentDetailResponse;
+import com.csc340.glowup.dto.ChangePasswordRequest;
 import com.csc340.glowup.dto.SafetyNotesDto;
 import com.csc340.glowup.dto.ProviderServiceRequest;
 import com.csc340.glowup.dto.ProviderServiceResponse;
@@ -320,6 +321,18 @@ public class ProviderUiController {
         ProviderResponse provider = providerProfileService.getProfile(providerId);
         model.addAttribute("provider",provider);
         return "provider/security";
+    }
+
+    @PostMapping("/change-password")
+    public String changePassword(HttpSession session, @Valid ChangePasswordRequest request, RedirectAttributes redirect){
+        Long providerId = UiSession.requireId(session,"provider" );
+        try{
+            providerProfileService.changePassword(providerId,request);
+            redirect.addFlashAttribute("success", "Password changed successfully.");
+        }catch (BadRequestException e){
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/providers/security";
     }
 
     @GetMapping("/close-account")

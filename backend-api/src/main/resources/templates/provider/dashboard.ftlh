@@ -171,7 +171,7 @@
                                                 <#else>
                                                     <details class="report-details">
                                                         <summary>Report review</summary>
-                                                        <form method="post">
+                                                        <form method="post" action="/providers/reviews/${review.id()}/report">
                                                             <label for="report-dash-bill-t-review-reason">Why are you reporting this
                                                                 review?</label>
                                                             <select id="report-dash-bill-t-review-reason" name="reason" required>
@@ -191,7 +191,7 @@
                                                             <p class="report-note">Low ratings and honest criticism are not violations. The
                                                                 review stays visible while an admin checks it, and the author is not told who
                                                                 reported it.</p>
-                                                            <button type="submit" class="btn btn-appt-primary btn-sm" disabled>Submit
+                                                            <button type="submit" class="btn btn-appt-primary btn-sm">Submit
                                                                 report</button>
                                                         </form>
                                                     </details>

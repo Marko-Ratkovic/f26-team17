@@ -28,11 +28,10 @@ GlowUp is a software that connects customers who needs theirs hairs, nails or ma
        reviews or provider replies that violate community guidelines.
    5. **Reschedule an appointment** - Request a new time for a confirmed appointment; the provider accepts or declines. Confirmations and changes are sent by email.
 2. Provider (Nail technicians, barbers, makeup artist):
-    1. **Create/modify provider profile** - Register as a provider and showcase certifications, experience, address, and weekly availability (days and morning/afternoon/evening).
-    2. **Define services and pricing** - Submit accurate service details, images, pricing, and duration for admin review; new listings appear to customers only after approval.
-    3. **Manage customer's booking** -  Manage customer's booking slot including customer's information.
-    4. **Reply to reviews** - Respond professionally to customer feedback;
-       published replies can also be reported for policy violations.
+    1. **Create/modify provider profile** - Register as a provider and showcase certifications, experience, address, and weekly availability.
+    2. **Manage services** - Submit accurate service details, images, pricing, and duration for admin review; new listings appear to customers only after approval; also provider can archive/active a service.
+    3. **Manage customer's booking** -  Manage customer's booking slot (confirm, decline requested or cancel confirmed appointment), include view customer's information with confirmed appointments.
+    4. **Reply and report review** - Respond professionally to customer feedback; public review can also be reported with reason for policy violations.
 3. SysAdmin: (the user with the admin role if applicable):
     1. **Manage user access** - Approve, suspend, or reinstate customer and provider accounts, and maintain an audit log of access-related actions.
     2. **Review service listings** - Review new provider listings before publication, approve compliant listings, or request specific changes; reject prohibited listings and record decisions.

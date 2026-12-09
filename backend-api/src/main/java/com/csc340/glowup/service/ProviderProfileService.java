@@ -89,18 +89,6 @@ public class ProviderProfileService {
         return ProviderResponse.from(saved);
     }
 
-    @Transactional
-    public void changePassword(Long providerId, ChangePasswordRequest request) {
-        UserAccount account = findProvider(providerId).getUserAccount();
-        if (!passwordEncoder.matches(request.currentPassword(), account.getPassword())) {
-            throw new BadRequestException("Current password is incorrect");
-        }
-        if (passwordEncoder.matches(request.newPassword(), account.getPassword())) {
-            throw new BadRequestException("New password must be different from the current password");
-        }
-        account.setPassword(passwordEncoder.encode(request.newPassword()));
-    }
-
     @Transactional(readOnly = true)
     public ProviderResponse authenticate(String email, String password){
         UserAccount userAccount = userAccountRepository.findByEmailIgnoreCase(email.trim())
@@ -110,6 +98,18 @@ public class ProviderProfileService {
         }
         Provider provider = findProvider(userAccount.getProvider().getId());
         return ProviderResponse.from(provider);
+    }
+
+    @Transactional
+    public void changePassword(Long providerId, ChangePasswordRequest request) {
+        UserAccount userAccount = findProvider(providerId).getUserAccount();
+        if (!passwordEncoder.matches(request.currentPassword(), userAccount.getPassword())) {
+            throw new BadRequestException("Current password is incorrect");
+        }
+        if (passwordEncoder.matches(request.newPassword(), userAccount.getPassword())) {
+            throw new BadRequestException("New password must be different from the current password");
+        }
+        userAccount.setPassword(passwordEncoder.encode(request.newPassword()));
     }
 
     @Transactional

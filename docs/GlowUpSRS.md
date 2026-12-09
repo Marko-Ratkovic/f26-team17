@@ -168,7 +168,7 @@
     And no other provider can see them
   ```
 
-- **US-8 — Reply to reviews** \
+- **US-8 — Reply and report review** \
   *Story:* As a provider, I want to reply to reviews of my services.
   ```gherkin
   Scenario: Reply to a review

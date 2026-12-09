@@ -97,6 +97,10 @@
                     <div class="grid grid-3">
                         <#list providers as p>
                             <div class="provider-card">
+                                <#assign photo = (p.imagePath())!"">
+                                <img src="/images/providers/<#if photo?has_content>${photo}<#else>provider-placeholder.svg</#if>" alt="${p.name()}"
+                                    onerror="this.onerror=null;this.src='/images/providers/provider-placeholder.svg';"
+                                    style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;">
                                 <div class="provider-info">
                                     <h3 class="provider-name">${p.name()}</h3>
                                     <p class="provider-specialty"><#list p.categories() as category>${categoryLabels[category.name()]}<#sep>, </#list> &middot; ${p.city()}, ${p.state()}</p>

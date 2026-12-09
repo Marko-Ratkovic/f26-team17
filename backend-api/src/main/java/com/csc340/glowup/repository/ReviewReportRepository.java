@@ -12,6 +12,8 @@ import java.util.List;
 @Repository
 public interface ReviewReportRepository extends JpaRepository<ReviewReport, Long> {
 
+       boolean existsByReviewId(Long reviewId);
+
     boolean existsByReviewIdAndTargetAndReporterIdAndResolvedAtIsNull(
             Long reviewId, AdminTargetType target, Long reporterId);
 

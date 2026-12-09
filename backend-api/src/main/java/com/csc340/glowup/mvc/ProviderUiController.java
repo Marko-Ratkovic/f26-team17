@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -16,24 +17,24 @@ import com.csc340.glowup.dto.ProviderScheduleResponse;
 import com.csc340.glowup.dto.ProviderUpdateRequest;
 import com.csc340.glowup.dto.ProviderUpdateScheduleRequest;
 import com.csc340.glowup.dto.ReplyRequest;
-import com.csc340.glowup.dto.AppointmentReasonRequest;
+import com.csc340.glowup.dto.ReportRequest;
 import com.csc340.glowup.dto.AppointmentDetailResponse;
 import com.csc340.glowup.dto.SafetyNotesDto;
 import com.csc340.glowup.dto.ProviderServiceRequest;
 import com.csc340.glowup.dto.ProviderServiceResponse;
-import com.csc340.glowup.entity.ProviderService;
 import com.csc340.glowup.enums.AccountStatus;
 import com.csc340.glowup.service.CustomerService;
 import com.csc340.glowup.service.ForbiddenException;
 import com.csc340.glowup.service.NotFoundException;
 import com.csc340.glowup.service.AppointmentService;
+import com.csc340.glowup.service.BadRequestException;
 import com.csc340.glowup.service.ConflictException;
 import com.csc340.glowup.service.ProviderProfileService;
 import com.csc340.glowup.service.ProviderScheduleService;
+import com.csc340.glowup.service.ReviewReportService;
 import com.csc340.glowup.service.ReviewService;
 import com.csc340.glowup.service.ServiceCatalogService;
 
-import jakarta.persistence.EnumType;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
@@ -46,6 +47,7 @@ public class ProviderUiController {
     private final ProviderScheduleService providerScheduleService;
     private final AppointmentService appointmentService;
     private final ReviewService reviewService;
+    private final ReviewReportService reportService;
 
     public ProviderUiController(
             ProviderProfileService providerService,
@@ -53,13 +55,15 @@ public class ProviderUiController {
             ServiceCatalogService catalogService,
             ProviderScheduleService providerScheduleService,
             AppointmentService appointmentService,
-            ReviewService reviewService){
+            ReviewService reviewService,
+            ReviewReportService reportService){
         this.providerProfileService = providerService;
         this.customerService = customerService;
         this.catalogService = catalogService;
         this.providerScheduleService = providerScheduleService;
         this.appointmentService = appointmentService;
         this.reviewService = reviewService;
+        this.reportService = reportService;
     }
 
     // Dashboard
@@ -287,10 +291,27 @@ public class ProviderUiController {
     }
 
     @PostMapping("/reviews/{reviewId}/reply")
-    public String replyReview(@PathVariable Long reviewId,@Valid ReplyRequest request, HttpSession session){
+    public String replyReview(@PathVariable Long reviewId,@Valid ReplyRequest request, HttpSession session,RedirectAttributes redirect){
         Long providerId = UiSession.requireId(session,"provider" );
-        reviewService.reply(providerId, reviewId, request);
-        return "redirect:/providers/dashboard#recent-reviews";
+        try{
+            reviewService.reply(providerId, reviewId, request);
+            redirect.addFlashAttribute("success", "You have reported review successfully.");
+        }catch (Exception e){
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/providers/reviews";
+    }
+
+    @PostMapping("/reviews/{reviewId}/report")
+    public String reportReview(@PathVariable Long reviewId,@Valid ReportRequest request, HttpSession session,RedirectAttributes redirect){
+        Long providerId = UiSession.requireId(session,"provider" );
+        try{
+            reportService.reportAsProvider(providerId, request);
+            redirect.addFlashAttribute("success", "You have reported review successfully.");
+        }catch (Exception e){
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/providers/reviews";
     }
 
     @GetMapping("/security")
@@ -302,12 +323,25 @@ public class ProviderUiController {
     }
 
     @GetMapping("/close-account")
-    public String closeAccount(HttpSession session, Model model){
+    public String closeAccountForm(HttpSession session, Model model){
         Long providerId = UiSession.requireId(session,"provider" );
         ProviderResponse provider = providerProfileService.getProfile(providerId);
         model.addAttribute("provider",provider);
         return "provider/close-account";
     }
+
+    @PostMapping("/close-account")
+    public String closeAccount(HttpSession session,@RequestParam String currentPassword,Model model){
+        Long providerId = UiSession.requireId(session,"provider" );
+        try {
+            providerProfileService.closeAccount(providerId, currentPassword);
+            session.invalidate();
+            return "redirect:/";
+        } catch (BadRequestException e) {
+            model.addAttribute("error", e.getMessage());
+            return "provider/close-account";
+        }
+    }   
 
     private void addDashboardData(Long providerId, Model model){
         ProviderResponse provider = providerProfileService.getProfile(providerId);

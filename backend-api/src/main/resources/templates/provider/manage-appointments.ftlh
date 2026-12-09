@@ -101,7 +101,7 @@
                                                             <td>${appt.durationMin()?c} min</td>
                                                             <td>$${appt.price()?c}</td>
                                                             <td>
-                                                                <#if appt.rescheduledFromId??>
+                                                                <#if !(appt.rescheduledFromId??)>
                                                                     <span class="provider-listing-status is-pending">Rescheduled</span>
                                                                     <#else>
                                                                     <span class="provider-listing-status is-pending">Pending</span>
@@ -109,7 +109,7 @@
                                                             </td>
                                                             <td>
                                                                 <div class="appt-actions d-flex">
-                                                                    <#if appt.rescheduledFromId??>
+                                                                    <#if !(appt.rescheduledFromId??)>
                                                                         <a href="/providers/appointment/${appt.rescheduledFromId()?c}/details" class="btn btn-sm btn-outline-secondary">View original appointment</a>
                                                                     </#if>
                                                                     <form method="post" action="/providers/appointment/${appt.id()?c}/confirm">

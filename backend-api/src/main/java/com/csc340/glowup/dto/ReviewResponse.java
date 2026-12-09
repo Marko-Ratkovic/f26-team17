@@ -2,6 +2,7 @@ package com.csc340.glowup.dto;
 
 import com.csc340.glowup.entity.Appointment;
 import com.csc340.glowup.entity.Review;
+import com.csc340.glowup.entity.ReviewReport;
 import com.csc340.glowup.enums.ContentStatus;
 
 import java.time.LocalDateTime;

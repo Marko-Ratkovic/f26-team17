@@ -11,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.csc340.glowup.dto.ProviderRegistrationRequest;
 import com.csc340.glowup.dto.ProviderResponse;
 import com.csc340.glowup.enums.AccountRole;
+import com.csc340.glowup.enums.AccountStatus;
 import com.csc340.glowup.enums.Weekday;
 import com.csc340.glowup.dto.CustomerResponse;
 import com.csc340.glowup.service.ProviderProfileService;
@@ -63,9 +64,13 @@ public class AppController {
         try {
             if ("provider".equalsIgnoreCase(loginRole)) {
             ProviderResponse provider = providerProfileService.authenticate(email,password);
+            if(provider.accountStatus().equals(AccountStatus.DEACTIVATED)){
+                providerProfileService.activateAccount(provider.id());
+            }
             session.setAttribute("userId", provider.id());
             session.setAttribute("userRole", "provider");
             session.setAttribute("userName", provider.name());
+            
             return "redirect:/providers/dashboard";
             }
             CustomerResponse customer = customerService.authenticate(email, password);

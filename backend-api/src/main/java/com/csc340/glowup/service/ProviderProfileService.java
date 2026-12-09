@@ -1,14 +1,17 @@
 package com.csc340.glowup.service;
 
+import com.csc340.glowup.entity.Customer;
 import com.csc340.glowup.entity.Provider;
 import com.csc340.glowup.entity.UserAccount;
 import com.csc340.glowup.enums.AccountRole;
 import com.csc340.glowup.enums.AccountStatus;
+import com.csc340.glowup.enums.AppointmentStatus;
 import com.csc340.glowup.repository.ProviderRepository;
 import com.csc340.glowup.repository.UserAccountRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.csc340.glowup.dto.AppointmentResponse;
 import com.csc340.glowup.dto.ChangePasswordRequest;
 import com.csc340.glowup.dto.ProviderRegistrationRequest;
 import com.csc340.glowup.dto.ProviderResponse;
@@ -34,6 +37,7 @@ public class ProviderProfileService {
     private final UserAccountRepository userAccountRepository;
     private final PasswordEncoder passwordEncoder;
     private final ProviderScheduleService providerScheduleService;
+    private final AppointmentService appointmentService;
 
     private static final String UPLOAD_DIR = "src/main/resources/static/images/providers/";
 
@@ -41,11 +45,13 @@ public class ProviderProfileService {
         ProviderRepository providerRepository,
         UserAccountRepository userAccountRepository,
         PasswordEncoder passwordEncoder,
-        ProviderScheduleService providerScheduleService){
+        ProviderScheduleService providerScheduleService,
+        AppointmentService appointmentService){
         this.providerRepository = providerRepository;
         this.userAccountRepository = userAccountRepository;
         this.passwordEncoder = passwordEncoder;
         this.providerScheduleService = providerScheduleService;
+        this.appointmentService = appointmentService;
     }
 
     public List<Provider> findAll(){
@@ -104,6 +110,31 @@ public class ProviderProfileService {
         }
         Provider provider = findProvider(userAccount.getProvider().getId());
         return ProviderResponse.from(provider);
+    }
+
+    @Transactional
+    public void closeAccount(Long providerId, String password) {
+        Provider provider = findProvider(providerId);
+        UserAccount userAccount = provider.getUserAccount();
+
+        if(!passwordEncoder.matches(password, userAccount.getPassword())){
+            throw new BadRequestException("Invalid password.");
+        }
+
+        for (AppointmentResponse appointment : appointmentService.listForProvider(providerId)) {
+            if (appointment.status().equals(AppointmentStatus.CONFIRMED)) {
+                appointmentService.cancelByProvider(providerId, appointment.id(), "The provider closed their account.");
+            } else if (appointment.status().equals(AppointmentStatus.REQUESTED)){
+                appointmentService.decline(providerId, appointment.id(), "The provider closed their account.");
+            }
+        }
+        userAccount.setAccountStatus(AccountStatus.DEACTIVATED);
+    }
+
+    public void activateAccount(Long providerId){
+        Provider provider = findProvider(providerId);
+        UserAccount userAccount = provider.getUserAccount();
+        userAccount.setAccountStatus(AccountStatus.ACTIVE);
     }
 
     @Transactional(readOnly = true)

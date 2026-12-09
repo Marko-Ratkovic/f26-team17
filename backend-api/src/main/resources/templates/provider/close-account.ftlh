@@ -10,7 +10,14 @@
                     </div>
                 </div>
             </section>
+            
             <section class="section">
+                <#if error??>
+                    <div class="alert alert-dismissible fade show container mt-3 d-flex align-items-center justify-content-between" role="alert" style="color:#ff8a8a; background:rgba(255,80,80,0.12); border:1px solid #ff8a8a; border-radius:8px; padding:12px 16px; margin-bottom:16px;">
+                        <div>${error}</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="padding-bottom: 16px;"></button>
+                    </div>
+                </#if>
                 <div class="container" style="max-width: 760px;">
                     <div class="card profile-card">
                         <div class="profile-card-header"><h2 class="profile-card-title">What happens when you close your account</h2></div>
@@ -21,7 +28,7 @@
                                 <li>Log in within <strong>14 days</strong> to reopen your account.</li>
                                 <li>After 14 days, your personal details are removed and your name shows as "Deleted user." Appointment and review history is kept.</li>
                             </ul>
-                            <form method="post">
+                            <form method="post" action="/providers/close-account">
                                 <div class="form-group">
                                     <label for="closePassword">Confirm your password</label>
                                     <input type="password" id="closePassword" name="currentPassword" autocomplete="current-password" required>
@@ -43,5 +50,7 @@
         <footer><p class="mb-0">© 2026 GlowUp. All rights reserved. Connecting customers with beauty professionals.</p></footer>
     </div>
 </body>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 
 </html>

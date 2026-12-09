@@ -1,6 +1,6 @@
 **Project Name:** GlowUp \
 **Version:** 1.0 \
-**Date:** 2026-12-2 \  
+**Date:** 2026-12-2   
 **Purpose:** Requirements test plan for the GlowUp application
 
 ## Actors
@@ -18,36 +18,22 @@
 3. P1's account has **PENDING_APPROVAL** status until Admin A1 approves it. Until then P1 cannot manage services, bookings or reviews.
 4. A1 approves P1; the status becomes **ACTIVE**. P1 logs out.
 
-#### 2. Provider: US-6 — Manage services
-1. P1 logs in (status **ACTIVE**) and opens the My Services page.
-2. P1 creates service S1 (picture, name, category, description, duration, price) and submits it.
-3. S1 stays hidden from the public until A1 approves it. A1 approves S1.
-4. P1 edits S1; the edit goes back to review while the approved version stays visible.
+#### 5. Provider: US-5 — Create and update profile
+1. Provider P1 creates a profile with credentials.
+2. P1 updates their profile to add personal or business information and availability.
+3. P1's profile has **PENDING** status and have to wait until admin **APPROVED** then they can manage services, bookings, and reviews.
+4. P1 logs out.
 
-#### 3. Customer: US-1 — Register and manage profile
-1. Customer C1 registers (name, email, password, optional phone) and is logged in.
-2. C1 edits contact information, then adds allergy and sensitivity notes (status KNOWN requires details).
-3. C1 changes the password, logs out and logs back in with the new password.
+#### 6. Provider: US-6 — Manage services
+1. Provider P1 logs in and P1's account status is **ACTIVE**.
+2. P1 navigates to My Services page.
+3. P1 creates a new service or update existing service S1 with service's details (picture, name, category, description, duration and price).
+4. P1 submit and wait for admin review the service before it can be listed public. 
 
-#### 4. Customer: US-2 — Browse services and save providers
-1. C1 opens Browse Services & Providers and sees P1 with S1, the provider photo, rating and price.
-2. C1 filters by category, city, day, time of day, keyword and minimum rating, and sorts by newest, top rated and most reviewed.
-3. C1 saves P1, finds P1 under saved providers on the profile page, then removes P1.
-
-#### 5. Customer: US-3 — Request an appointment
-1. C1 presses Book appointment on P1's card, chooses S1, and picks a future date and start time inside P1's opening hours.
-2. C1 sends the request and sees it under Upcoming on My Appointments with status **REQUESTED**.
-
-#### 6. Provider: US-7 — Manage appointments
-1. P1 logs in and opens the My Appointments page.
-2. P1 confirms the request, or declines it with a reason, or cancels a confirmed appointment with a reason.
-3. C1 sees the new status. C1 can cancel a REQUESTED or CONFIRMED appointment.
-4. C1 asks for a new time for a confirmed appointment. P1 accepts (the old appointment becomes **RESCHEDULED**) or declines (the old one stays confirmed).
-
-#### 7. Customer: US-4 — Write and report reviews
-1. After an appointment is **COMPLETED**, C1 writes a review (1 to 5 stars and a comment). It is published at once.
-2. C1 edits the review until P1 replies. C1 views P1's reviews page and filters by rating.
-3. C1 reports another customer's review or P1's reply, choosing a reason.
+#### 7. Provider: US-7 — Manage appointments
+1. Provider P1 logs in and P1's account status is **ACTIVE**.
+2. P1 navigates to My Appoinments page.
+3. P1 confirm or decline (with a reason) for requested appointment, or cancel (with a reason) for confirmed appoinments.
 
 #### 8. Provider: US-8 — Reply to reviews
 1. P1 logs in and opens the Reviews page.

@@ -29,8 +29,18 @@
             <section class="section">
                 <div class="container provider-profile-content">
                     <#if success??>
-                        <div class="form-success" role="status">${success}</div>
+                            <div class="alert alert-dismissible fade show container mt-3 d-flex align-items-center justify-content-between" role="alert" style="color:#51cf66; background:rgba(81,207,102,0.12); border:1px solid #51cf66; border-radius:8px; padding:12px 16px; margin-bottom:16px;">
+                                <div>${success}</div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="padding-bottom: 16px;"></button>
+                            </div>
+                        </#if>
+                    <#if error??>
+                        <div class="alert alert-dismissible fade show container mt-3 d-flex align-items-center justify-content-between" role="alert" style="color:#ff8a8a; background:rgba(255,80,80,0.12); border:1px solid #ff8a8a; border-radius:8px; padding:12px 16px; margin-bottom:16px;">
+                            <div>${error}</div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="padding-bottom: 16px;"></button>
+                        </div>
                     </#if>
+                    
                     <section class="card provider-settings-card" aria-labelledby="contact-heading">
                         <div class="profile-card-header"><h2 class="profile-card-title" id="contact-heading">Account &amp; contact</h2></div>
                         <div class="card-content">

@@ -26,7 +26,8 @@ public record BrowseProviderDto(
             String name,
             BigDecimal price,
             ServiceCategory category,
-            Integer durationMin
+            Integer durationMin,
+            String imagePath
     ) {
         public static ServiceSummary from(ProviderService service) {
             return new ServiceSummary(
@@ -34,7 +35,8 @@ public record BrowseProviderDto(
                     service.getName(),
                     service.getPrice(),
                     service.getCategory(),
-                    service.getDurationMin());
+                    service.getDurationMin(),
+                    service.getImagePath());
         }
     }
  

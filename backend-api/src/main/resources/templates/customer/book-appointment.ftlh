@@ -24,6 +24,16 @@
                                 <#list provider.services() as service>
                                     <label class="booking-service-option">
                                         <input type="radio" name="serviceId" value="${service.id()?c}"<#if selectedServiceId == service.id()> checked</#if>>
+                                        <#assign servicePhoto = (service.imagePath())!"">
+                                        <#if servicePhoto?has_content>
+                                            <img src="/images/services/${servicePhoto}" alt="${service.name()}"
+                                                onerror="this.style.display='none';"
+                                                style="width:56px;height:56px;object-fit:cover;border-radius:8px;margin-right:12px;">
+                                        <#else>
+                                            <img src="/images/services/service-placeholder.svg" alt="${service.name()}"
+                                                onerror="this.style.display='none';"
+                                                style="width:56px;height:56px;object-fit:cover;border-radius:8px;margin-right:12px;">
+                                        </#if>
                                         <span class="booking-service-body">
                                             <span class="booking-service-name">${service.name()}</span>
                                             <span class="booking-service-meta">${service.durationMin()} min &middot; <span class="text-accent">$${service.price()?string("0")}</span></span>

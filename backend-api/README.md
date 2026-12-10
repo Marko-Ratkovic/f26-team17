@@ -6,13 +6,13 @@
 
 # API Overview
 
-**Version:** 1.0
-**Last Updated:** October 23, 2026
+**Version:** 1.1
+**Last Updated:** December 09, 2026
 
 **Base URL:**
 
 - local: http://localhost:8080/api
-- production: https://glow-up-api.onrender.com/api
+- production: https://glow-up-api.onrender.com/
 
 JSON request bodies are validated. The endpoint tables list applicable error
 code: `400 Bad Request` for invalid input, `404 Not Found` for missing
@@ -32,7 +32,7 @@ transitions.
 | PUT    | `/api/customers/{id}/saved-providers/{providerId}` | Save a provider                         | `204 No Content` | `404`     | [US-1](../docs/GlowUpSRS.md) |
 | DELETE | `/api/customers/{id}/saved-providers/{providerId}` | Remove a saved provider                 | `204 No Content` | `404`     | [US-1](../docs/GlowUpSRS.md) |
 | GET    | `/api/customers/browse` | Browse providers and their approved services by category, city, day, time of day, keyword, saved providers, and sort | `200 OK` | `400`, `404` | [US-2](../docs/GlowUpSRS.md) |
-| POST   | `/api/customers/{customerId}/appointments` | Request an appointment for an approved service  | `201 Created` | `400, 404` | [US-3](../docs/GlowUpSRS.md) |
+| POST   | `/api/customers/{customerId}/appointments` | Request an appointment for an approved service  | `201 Created` | `400, 404` | [US-3](../docs/GlowUpSRS.md#75) |
 | `POST` | `/api/providers/register`                | Register a provider profile with starting opening hours    | `201 Created` | `400, 409`  | [US-5](../docs/GlowUpSRS.md#L115) |
 | `GET`  | `/api/providers/{providerId}`   | Read a provider's public profile (ACTIVE providers only)   | `200 OK`      | `404`       | [US-5](../docs/GlowUpSRS.md#L115) |
 | `GET`  | `/api/providers/{providerId}/profile` | Provider reads their own profile in any status       | `200 OK`      | `404`       | [US-5](../docs/GlowUpSRS.md#L115) |
@@ -84,6 +84,37 @@ never included in API responses. Authentication and authorization are not yet
 implemented; IDs in paths are not proof of identity and these endpoints must not
 be exposed to untrusted clients until access control is added. Login, access
 control, and email notifications are planned for the next milestone.
+
+## Freemarker demo UI
+The server-rendered demo starts at `/`. The UI uses the existing DTO-backed services and stores the selected user account ID and role in an HTTP session; this is demo-only and is not Spring Security. The JSON API routes above remain unchanged and do not use the UI session for authentication. Paths using for customers and providers are shown in table below.
+
+| Path                | Purpose        | Pre-condition   | User story  |
+| ------------------- | -------------- | --------------- | ----------- |
+| `/customer/register`, `/register`         | Customer registration |  | [US-1](../docs/GlowUpSRS.md#38) |
+| `/customers/edit-info` | Customer edit personal information | Customer logged in | [US-1](../docs/GlowUpSRS.md#38) |
+| `/customers/edit-allergies` | Customer edit beauty and safety notes | Customer logged in | [US-1](../docs/GlowUpSRS.md#48) |
+| `/customers/saved-providers/{providerId}/save` | Customer save providers | Customer logged in | [US-1](../docs/GlowUpSRS.md#54) |
+| `/customers/browse-services` | Customer browse provider's profile and services | Customer logged in and provider service is plubic| [US-2](../docs/GlowUpSRS.md#59) |
+| `/customers/providers/{providerId}/reviews` | Customer read a provider's reviews | Customer logged in and provider profile is plubic| [US-2](../docs/GlowUpSRS.md#68) |
+| `/customers/book/{providerId}` | Customer request an appointment | Customer logged in and provider profile is plubic | [US-3](../docs/GlowUpSRS.md#76) |
+| `/customers/appointments/{appointmentId}/reschedule` | Customer reschedule a confirmed appointment | Customer logged in and appointment status is `CONFIRMED` | [US-3](../docs/GlowUpSRS.md#85) |
+| `/customers/appointments/{appointmentId}/cancel` | Customer cancel an upcoming appointment | Customer logged in, appointment is `CONFIRMED` and appointment's date time has not started | [US-3](../docs/GlowUpSRS.md#91) |
+| `/customers/appointments/{appointmentId}/review` | Customer write a review for completed appointment | Customer logged in, appointment is `COMPLETED` | [US-4](../docs/GlowUpSRS.md#98) |
+| `/customers/providers/{providerId}/reviews/{reviewId}/report` | Customer report to a review | Customer logged in and review is `VISIBLE` | [US-4](../docs/GlowUpSRS.md#107) |
+| `/provider/register`| Provider registration | | [US-5](../docs/GlowUpSRS.md#115) |
+| `/providers/update-details` | Provider update personal and business information | Provider logged in | [US-5](../docs/GlowUpSRS.md#123) |
+| `/providers/update-availability` | Provider update availability hour | Provider logged in | [US-5](../docs/GlowUpSRS.md#129) |
+| `/providers/new-service` | Provider add a new service | Provider logged in and account status is `ACTIVE` | [US-6](../docs/GlowUpSRS.md#137) |
+| `/providers/services/{serviceId}/edit` | Provider edit a listing service | Provider logged in with account status is `ACTIVE`, service status is `APPROVED` and `isVisible=true` | [US-6](../docs/GlowUpSRS.md#144) |
+| `/providers/services/{serviceId}/archive` | Provider archive a listing service | Provider logged in with account status is `ACTIVE`, service status is `APPROVED` and `isVisible=true` | [US-6](../docs/GlowUpSRS.md#149) |
+| `/providers/manage-appointments` | Provider view all appointments | Provider logged in with account status is `ACTIVE` | [US-7](../docs/GlowUpSRS.md#158) |
+| `/providers/appointment/{appointmentId}/details` | Provider view appointment's detail | Provider logged in with account status is `ACTIVE`, appointment status is `CONFIRMED` | [US-7](../docs/GlowUpSRS.md#165) | 
+| `/providers/appointment/{appointmentId}/confirm` |  Provider confirm a appointment request | Provider logged in with account status is `ACTIVE`, appointment status is `REQUESTED` | [US-7](../docs/GlowUpSRS.md#158) |
+| `/providers/appointment/{appointmentId}/cancel` | Provider cancel an upcoming appointment | Provider logged in with account status is `ACTIVE`, appointment status is `CONFIRMED` | [US-7](../docs/GlowUpSRS.md#158) |
+| `/providers/appointment/{appointmentId}/decline` | Provider decline a appointment request | Provider logged in with account status is `ACTIVE`, appointment status is `REQUESTED` | [US-7](../docs/GlowUpSRS.md#158) |
+| `/providers/reviews/{reviewId}/reply` | Provider reply to a review | Provider logged in with account status is `ACTIVE` and the review belong to provider | [US-8](../docs/GlowUpSRS.md#174) |
+| `/providers/reviews/{reviewId}/report` | Provider reply to a review | Provider logged in with account status is `ACTIVE` and the review belong to provider | [US-8](../docs/GlowUpSRS.md#180) |
+
 
 ## Services and availability
 

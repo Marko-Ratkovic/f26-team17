@@ -104,8 +104,8 @@
     Then the review is published immediately
     And I can edit it until the provider replies
 
-  Scenario: Report a review or reply
-    When I report someone else's review or reply with a reason
+  Scenario: Report a review 
+    When I report someone else's review with a reason
     Then an admin is notified and the content stays visible until decided
     And I cannot report my own content or the same item twice while my report is open
   ```

@@ -40,3 +40,69 @@ GlowUp is a software that connects customers who needs theirs hairs, nails or ma
        content, and record moderation decisions.
     4. **View usage statistics** - Monitor appointment activity, provider activity, service-review volume, and user growth while tracking admin actions and audit records for reporting and accountability.
 
+## Tech Stack
+
+| Area | Technology |
+|------|------------|
+| Language | Java 25 |
+| Framework | Spring Boot (Web, Data JPA, Validation) |
+| Database | PostgreSQL on [Neon](https:/neon.com) |
+| Build | Maven |
+
+Generate a starter project at [start.spring.io](https://start.spring.io) with : **Spring Web, Spring Data JPA, Validation, PostgreSQL Driver**.
+
+## Architecture
+
+The app uses four layers. Each layer talks only to the one below it. 
+
+```
+Browser -- UiController -- FreeMarker templates (HTML)
+                  |
+JSON client -- Controller
+                  |
+               Service
+                  |
+             Repository (JPA)
+                  |
+        Entity / PostgreSQL (Neon)
+```
+
+### Project Structure
+
+```
+src/main/java/com/csc340/glowup
+    config
+    controller
+    dto
+    entity
+    enums
+    mvc/
+        AppController.java
+        BookingFormSupport.java
+        CustomerAccountUiController.java
+        CustomerAppointmentUiController.java
+        CustomerProviderReviewsUiController.java
+        CustomerReviewUiController.java
+        CustomerUiController.java
+        ProviderUiController.java
+        UiExceptionHandler.java
+        UiSession.java
+    repository
+    service
+    GlowupApplication.java
+src/main/resources/
+    application.properties
+    templates/                 
+        customer
+        provider
+        public
+        shared
+        about.ftlh
+    static
+        images
+        login.css
+        policies.css
+        register.css
+        styles.css
+      
+```

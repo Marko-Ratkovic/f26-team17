@@ -55,7 +55,7 @@
                 <!--Service grid-->
                 <section class="section">
                     <div class="container">
-                        <h2 class="display-5 fw-bold text-center mb-5">Our Services</h2>
+                        <h2 class="display-5 fw-bold text-center mb-5">Meet Our Providers</h2>
                         <div class="grid grid-3">
                             <#list providers as provider>
                                 <div class="service-card">

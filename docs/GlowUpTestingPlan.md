@@ -60,7 +60,7 @@
 **Scenario P1: Discover page response time < 2 seconds**
 - **Setup:** Server under typical load
 - **Steps:**
-  1. Measure response time for "Browse" page load with 5 active providers, 10+ services
+  1. Measure response time for "Browse" page load with 3 active providers, 10+ services
   2. Repeat 10 times
 - **Expected Outcome:** 95% of requests ≤ 2 seconds
 

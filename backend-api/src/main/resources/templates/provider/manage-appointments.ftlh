@@ -185,7 +185,6 @@
                                                                         <p class="report-note">Only before the appointment
                                                                             starts. The customer is emailed.</p>
                                                                         <button type="submit" class="btn btn-sm btn-outline-danger">Cancel appointment</button>
-                                                                        <a class="btn btn-sm btn-outline-secondary" id="cancelDecline">Cancel</a>
                                                                     </form>
                                                                 </details>
                                                             </td>

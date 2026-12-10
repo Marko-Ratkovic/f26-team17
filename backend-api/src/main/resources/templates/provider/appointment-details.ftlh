@@ -30,7 +30,7 @@
                             <p class="profile-helper">Use this contact information only to coordinate this booking. It is not public profile information.</p>
                             <dl class="profile-data-grid">
                                 <div><dt>Email</dt><dd>${appointment.customerEmail()}</dd></div>
-                                <div><dt>Phone</dt><dd>${appointment.customerPhoneNumber()}</dd></div>
+                                <div><dt>Phone</dt><dd>${appointment.customerPhoneNumber()!''}</dd></div>
                             </dl>
                         </div>
                     </section>
